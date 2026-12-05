@@ -1,0 +1,104 @@
+/* ============ account.css ============ */
+.acc-head{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;padding:26px;margin-bottom:14px}
+.acc-id{display:flex;gap:18px;align-items:center}
+.acc-avatar{
+  position:relative;width:84px;height:84px;border-radius:26px;flex:none;display:grid;place-items:center;
+  font-size:28px;font-weight:800;letter-spacing:.02em;color:#0e1513;
+  background:linear-gradient(150deg,#f4f1e6,#a9e6c9);
+  box-shadow:0 20px 44px -22px rgba(169,230,201,.9),0 1px 0 rgba(255,255,255,.9) inset;
+}
+.acc-plan{
+  position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);
+  font-size:8.5px;font-weight:800;letter-spacing:.1em;padding:3px 8px;border-radius:7px;
+  background:#12181a;color:#a9e6c9;border:1px solid rgba(169,230,201,.4);white-space:nowrap;
+}
+.acc-head-r{display:flex;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+
+.acc-xp{display:flex;align-items:center;gap:16px;padding:16px 20px;margin-bottom:14px;flex-wrap:wrap}
+.acc-lvl{display:flex;align-items:center;gap:11px}
+.acc-lvl b{font-size:15px}
+.lvl{
+  padding:6px 10px;border-radius:11px;font-size:11.5px;font-weight:800;letter-spacing:.03em;
+  background:linear-gradient(150deg,#f4f1e6,#d8d1bd);color:#12181a;
+}
+
+.acc-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.acc-stat{padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.acc-stat svg{width:15px;height:15px;opacity:.5}
+.acc-stat b{font-size:clamp(22px,2.6vw,28px);font-weight:600;letter-spacing:-.035em}
+
+.acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.acc-form{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+
+.acc-rows{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.acc-row{
+  display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:12px;
+  border:1px solid transparent;transition:.3s var(--ease);
+}
+.acc-row:hover{background:rgba(255,255,255,.07);border-color:var(--line-soft);transform:translateX(3px)}
+.acc-row .tile-icon{width:30px;height:30px;border-radius:9px}
+.acc-row .tile-icon svg{width:14px;height:14px}
+.acc-row b{font-size:12.5px;font-weight:600;flex:1}
+.acc-row > svg{width:13px;height:13px;opacity:.4}
+
+.acc-recent{margin-bottom:14px}
+.acc-proj{display:flex;flex-direction:column;gap:5px}
+.acc-prow{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:11px;transition:.25s}
+.acc-prow:hover{background:rgba(255,255,255,.07)}
+.acc-prow b{font-size:12.5px;font-weight:600}
+.dtag{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(255,255,255,.1);color:var(--ink-2);min-width:44px;text-align:center}
+.dtag.rose{background:rgba(255,156,143,.22);color:#ffb8ae}
+.dtag.lemon{background:rgba(255,207,139,.22);color:#ffd9a3}
+.dtag.mint{background:rgba(139,211,180,.2);color:#a6e6c8}
+
+.acc-danger{border-color:rgba(255,156,143,.22);background:linear-gradient(158deg,rgba(255,156,143,.07),rgba(255,255,255,.02))}
+
+@media (max-width:1080px){
+  .acc-stats{grid-template-columns:1fr 1fr}
+  .acc-grid{grid-template-columns:1fr}
+  .acc-head{grid-template-columns:1fr}
+  .acc-head-r{justify-content:flex-start}
+}
+@media (max-width:560px){
+  .acc-stats{grid-template-columns:1fr}
+  .acc-id{flex-direction:column;align-items:flex-start;gap:14px}
+}
+
+/* ---- API keys panel ---- */
+.acc-keys-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+.acc-key{display:flex;flex-direction:column;gap:3px;padding:12px 13px;border-radius:14px;
+  border:1px solid var(--line,rgba(255,255,255,.09));background:rgba(255,255,255,.03);position:relative}
+.acc-key.on{border-color:rgba(139,211,180,.45);background:rgba(139,211,180,.07)}
+.acc-key-dot{position:absolute;right:11px;top:11px;width:7px;height:7px;border-radius:50%;background:#7b8a86}
+.acc-key.on .acc-key-dot{background:#8bd3b4;box-shadow:0 0 10px #8bd3b4}
+.acc-key b{font-size:13px;letter-spacing:.02em}
+.acc-key .tiny{font-family:var(--mono,ui-monospace,monospace);font-size:10.5px}
+
+/* ---------- UPI payment history ---------- */
+.pay-list{display:grid;gap:7px;margin-top:4px}
+.pay-row{
+  display:grid;grid-template-columns:minmax(0,1fr) 96px 128px;gap:10px;align-items:center;
+  padding:9px 11px;border-radius:12px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);
+}
+.pay-main b{display:block;font-size:12.5px;letter-spacing:-.01em;text-transform:capitalize}
+.pay-main span{display:block;margin-top:2px}
+.pay-row .num{font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.pay-row .chip{justify-content:center}
+@media (max-width:560px){
+  .pay-row{grid-template-columns:minmax(0,1fr) 84px}
+  .pay-row .chip{grid-column:1 / -1;justify-self:start}
+}
+
+/* ---------- key / channel status rows ---------- */
+.acc-chans{display:grid;gap:6px}
+.acc-chan{display:grid;grid-template-columns:150px minmax(120px,1fr) minmax(160px,1.2fr);gap:10px;align-items:center;
+  padding:9px 12px;border-radius:11px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);font-size:12px}
+.acc-chan b{font-weight:600}
+@media (max-width:720px){.acc-chan{grid-template-columns:1fr;gap:3px}}
+
+/* ---------- password block ---------- */
+.acc-pw-form{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr)) auto;gap:10px;align-items:end;margin-top:14px}
+.acc-pw-form .field label{font-size:11px}
+@media (max-width:900px){.acc-pw-form{grid-template-columns:1fr 1fr}.acc-pw-form .btn{grid-column:1/-1}}
+@media (max-width:560px){.acc-pw-form{grid-template-columns:1fr}}

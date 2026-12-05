@@ -1,0 +1,26 @@
+# Render blueprint for the team's Python API (FastAPI).
+# Deploy: Render → New → Blueprint → pick this repo (rootDir handled below),
+# or create a Web Service manually with these exact settings:
+#   Root Directory : team
+#   Build Command  : pip install -r requirements.txt
+#   Start Command  : uvicorn main:app --host 0.0.0.0 --port $PORT
+services:
+  - type: web
+    name: briefready-api
+    runtime: python
+    plan: free
+    rootDir: team
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: GEMINI_API_KEY
+        sync: false          # paste it in the Render dashboard, never in git
+      - key: GEMINI_MODEL
+        value: gemini-2.5-flash,gemini-2.0-flash,gemini-1.5-flash
+      - key: BRIEFREADY_USE_MOCK
+        value: "0"
+      - key: ALLOWED_ORIGINS
+        value: "*"

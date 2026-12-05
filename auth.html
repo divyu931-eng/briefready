@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create your free account — BriefReady</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230e1513'/%3E%3Cpath d='M12 4l1.9 5.1L19 11l-5.1 1.9L12 18l-1.9-5.1L5 11l5.1-1.9L12 4z' fill='%238bd3b4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/auth.css">
+</head>
+<body>
+<div class="bg-stack">
+  <div class="bg-layer" data-scene="morning" style="background-image:url(assets/env/morning.jpg)"></div>
+  <div class="bg-layer" data-scene="afternoon" style="background-image:url(assets/env/afternoon.jpg)"></div>
+  <div class="bg-layer" data-scene="thunderstorm" style="background-image:url(assets/env/thunderstorm.jpg)"></div>
+  <div class="bg-layer" data-scene="sunset" style="background-image:url(assets/env/sunset.jpg)"></div>
+  <div class="bg-layer" data-scene="night" style="background-image:url(assets/env/night.jpg)"></div>
+</div>
+<div class="bg-scrim"></div>
+<div class="bg-grain"></div>
+<div class="beam"></div>
+<div id="navHost"></div>
+
+<main>
+<div class="wrap auth-wrap">
+  <div class="auth-left" data-reveal>
+    <span class="chip mint"><span class="dot"></span>Free forever for solo freelancers</span>
+    <h1>One account.<br><em>Every brief, deadline<br>and rupee accounted for.</em></h1>
+    <p class="lede">Sign up with your email and a password. Your briefs, XP, deadlines and community rooms live on our server — never in your browser. A one-time code is still there if you ever want it.</p>
+    <div class="auth-points">
+      <div class="ap"><span class="ic">{{shield}}</span><div><b>Passwords hashed, never stored</b><span>scrypt with a random 32-byte salt per account. The plain password is never written to the database, a log or an API response.</span></div></div>
+      <div class="ap"><span class="ic">{{key}}</span><div><b>Rate-limited sign-in</b><span>Eight wrong attempts and the email is paused for 15 minutes. Sessions stay server-side and revocable.</span></div></div>
+      <div class="ap"><span class="ic">{{wand}}</span><div><b>3 free briefs every month</b><span>Full 6-stage pipeline, scope auditor and client question list included.</span></div></div>
+      <div class="ap"><span class="ic">{{mic}}</span><div><b>24/7 bilingual agent</b><span>Voice or typed, in the language you're thinking in right now.</span></div></div>
+    </div>
+  </div>
+
+  <div class="glass auth-card" data-reveal data-delay="100">
+    <div class="ac-head">
+      <div class="row between">
+        <div><div class="eyebrow" id="acEyebrow">BriefReady ID</div><h3 id="acTitle" style="font-size:24px;margin-top:6px">Create your account</h3></div>
+        <span class="chip tiny">Free</span>
+      </div>
+    </div>
+    <div class="ac-body">
+      <div class="step-dots"><i class="on" id="d1"></i><i id="d2"></i><i id="d3"></i></div>
+
+      <!-- STEP 1 · email + password -->
+      <form id="step1" autocomplete="on">
+        <div class="ac-tabs" id="acTabs">
+          <button type="button" class="on" data-mode="signup">Create account</button>
+          <button type="button" data-mode="signin">Sign in</button>
+        </div>
+
+        <div class="stack" style="gap:14px">
+          <div class="field" id="nameWrap"><label>Full name</label>
+            <input class="input" id="fName" placeholder="Your name" autocomplete="name" maxlength="60"></div>
+
+          <div class="field"><label>Work email</label>
+            <input class="input" id="fEmail" type="email" placeholder="you@studio.com" autocomplete="email" required></div>
+
+          <div class="field"><label id="pwLabel">Password</label>
+            <div class="pw-wrap">
+              <input class="input" id="fPass" type="password" placeholder="At least 8 characters" autocomplete="new-password" maxlength="200">
+              <button type="button" class="pw-eye" id="pwEye" aria-label="Show password">{{eye}}</button>
+            </div>
+            <div class="pw-meter" id="pwMeter" hidden><i></i></div>
+            <ul class="pw-rules" id="pwRules"></ul>
+            <p class="tiny muted" id="pwNote" style="margin-top:6px">Stored only as a scrypt hash with a random salt — never as text.</p></div>
+
+          <div class="field" id="craftWrap"><label>What do you do?</label>
+            <select class="input" id="fCraft">
+              <option>Web / UI designer</option><option>Frontend developer</option><option>Brand &amp; graphic designer</option>
+              <option>Copywriter</option><option>Video editor / motion</option><option>Marketing &amp; SEO</option><option>Other</option>
+            </select></div>
+
+          <button class="btn btn-primary btn-lg" id="pwSubmit" type="submit" style="width:100%">Create my account {{arrow}}</button>
+
+          <div class="row between" style="gap:8px">
+            <a class="link-quiet" href="#" id="forgot">Forgot password?</a>
+            <button type="button" class="link-quiet" id="useOtp">Use a one-time code instead</button>
+          </div>
+          <p class="tiny muted" id="step1Hint" style="text-align:center">By continuing you agree to the BriefReady terms and privacy note.</p>
+        </div>
+      </form>
+
+      <!-- STEP 2 -->
+      <div id="step2" hidden>
+        <h3 style="font-size:20px">Check your messages</h3>
+        <p style="margin-top:6px;font-size:13px">We sent a 4-digit code to <b id="sentTo" style="color:var(--ink)"></b> <span class="chip tiny" id="sentVia" style="margin-left:6px">…</span></p>
+        <div class="otp-row" id="otpRow">
+          <input class="otp-digit" data-i="0" maxlength="1" inputmode="numeric" aria-label="Digit 1">
+          <input class="otp-digit" data-i="1" maxlength="1" inputmode="numeric" aria-label="Digit 2">
+          <input class="otp-digit" data-i="2" maxlength="1" inputmode="numeric" aria-label="Digit 3">
+          <input class="otp-digit" data-i="3" maxlength="1" inputmode="numeric" aria-label="Digit 4">
+        </div>
+        <div class="codebox" id="demoBox" hidden><span class="tiny muted">Dev mode · your code</span><b id="demoCode"></b></div>
+        <div class="row between" style="margin:14px 0">
+          <button class="link-quiet" id="backTo1" type="button">{{arrow}} Use password instead</button>
+          <button class="link-quiet" id="resend" type="button" disabled>Resend in 24s</button>
+        </div>
+        <button class="btn btn-primary btn-lg" id="verify" type="button" style="width:100%">Verify &amp; continue {{check}}</button>
+        <p class="tiny muted" style="margin-top:12px;text-align:center">Codes expire in 10 minutes · 5 attempts per code</p>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="step3" hidden style="text-align:center;padding:14px 0 6px">
+        <div class="avatar xl" style="margin:0 auto 16px;background:linear-gradient(140deg,#8bd3b4,#4d7d68);color:#0e1513">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="width:32px;height:32px"><path d="M4 12.5l5 5L20 6.5"/></svg>
+        </div>
+        <h3 style="font-size:24px">You're in, <span id="doneName">friend</span>.</h3>
+        <p style="margin-top:8px">Your workspace is ready — dashboard, XP, agent and community unlocked.</p>
+        <div class="row" style="gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap">
+          <a class="btn btn-primary btn-lg" href="account.html">Go to my account {{arrow}}</a>
+          <a class="btn btn-lg" href="studio.html">Start a first brief</a>
+        </div>
+      </div>
+
+      <div class="trust">
+        <span>{{shield}} scrypt-hashed passwords</span>
+        <span>{{globe}} 40+ languages</span>
+        <span>{{bolt}} No card needed</span>
+      </div>
+    </div>
+  </div>
+</div>
+</main>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const params = new URLSearchParams(location.search);
+  const next = params.get("next") || "account.html";
+  let mode = params.get("mode") === "signin" ? "signin" : "signup";   // signup | signin
+  let via = "password";                                               // password | otp
+  let timer = null, draft = {}, verified = false;
+
+  const $ = (id) => BR.$("#" + id);
+
+  /* already signed in? go straight through */
+  BR.ready.then(function (u) {
+    if (u) {
+      $("step1").hidden = true; $("step2").hidden = true; $("step3").hidden = false;
+      $("doneName").textContent = String(u.name).split(" ")[0];
+      $("acTitle").textContent = "You're already signed in";
+      BR.$$(".step-dots i").forEach((d) => d.classList.add("on"));
+      BR.$$("#step3 a").forEach((a) => (a.href = a.href.replace("account.html", next)));
+      BR.initReveal();
+    }
+  });
+
+  /* ---------------- mode: create account vs sign in ---------------- */
+  function setMode(m) {
+    mode = m;
+    BR.$$("#acTabs button").forEach((b) => b.classList.toggle("on", b.dataset.mode === m));
+    $("nameWrap").hidden = m === "signin";
+    $("craftWrap").hidden = m === "signin";
+    $("pwRules").hidden = m === "signin";
+    $("pwMeter").hidden = true;
+    $("pwLabel").textContent = m === "signin" ? "Password" : "Create a password";
+    $("fPass").setAttribute("autocomplete", m === "signin" ? "current-password" : "new-password");
+    $("fPass").placeholder = m === "signin" ? "Your password" : "At least 8 characters";
+    $("pwSubmit").innerHTML = (m === "signin" ? "Sign in " : "Create my account ") + BR.icon("arrow");
+    $("acTitle").textContent = m === "signin" ? "Welcome back" : "Create your account";
+    $("acEyebrow").textContent = "Email + password";
+    $("forgot").hidden = m !== "signin";
+  }
+  BR.$$("#acTabs button").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.mode)));
+  setMode(mode);
+
+  /* ---------------- password field: rules, strength, show/hide ------------- */
+  const pass = $("fPass");
+  const RULE_DEFS = [
+    { id: "len", label: "At least 8 characters", test: (v) => v.length >= 8 },
+    { id: "letter", label: "One letter", test: (v) => /[a-zA-Z]/.test(v) },
+    { id: "digit", label: "One number", test: (v) => /\d/.test(v) },
+    { id: "space", label: "No spaces at the ends", test: (v) => v === v.trim() },
+  ];
+  $("pwEye").addEventListener("click", function () {
+    const show = pass.type === "password";
+    pass.type = show ? "text" : "password";
+    this.style.opacity = show ? "1" : ".62";
+    this.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  });
+
+  function paintRules() {
+    if (mode === "signin") return;
+    const v = pass.value;
+    $("pwRules").innerHTML = RULE_DEFS.map(function (r) {
+      const ok = r.test(v);
+      return '<li class="' + (ok ? "ok" : "") + '"><i>' + (ok ? "✓" : "·") + "</i>" + r.label + "</li>";
+    }).join("");
+    /* strength: honest arithmetic, not a fake "strong" badge */
+    let score = 0;
+    if (v.length >= 8) score++;
+    if (v.length >= 12) score++;
+    if (/[A-Z]/.test(v) && /[a-z]/.test(v)) score++;
+    if (/\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v)) score++;
+    const pct = Math.min(100, score * 20);
+    $("pwMeter").hidden = !v;
+    const bar = $("pwMeter").querySelector("i");
+    bar.style.width = pct + "%";
+    bar.className = pct >= 80 ? "good" : pct >= 60 ? "ok" : "weak";
+    $("pwNote").textContent = v
+      ? (RULE_DEFS.every((r) => r.test(v)) ? "Good to go — stored as a scrypt hash, never as text." : "Still missing: " +
+         RULE_DEFS.filter((r) => !r.test(v)).map((r) => r.label.toLowerCase()).join(", "))
+      : "Stored only as a scrypt hash with a random salt — never as text.";
+  }
+  pass.addEventListener("input", paintRules);
+  paintRules();
+
+  /* ---------------- create account / sign in ---------------- */
+  $("step1").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const email = $("fEmail").value.trim();
+    const password = pass.value;
+    const name = $("fName").value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return BR.toast("Enter a valid email address", "x");
+    if (mode === "signup" && !name) return BR.toast("Tell us your name first", "x");
+    if (!password) return BR.toast("Enter your password", "x");
+
+    const btn = $("pwSubmit");
+    btn.disabled = true;
+    const label = btn.innerHTML;
+    btn.innerHTML = mode === "signin" ? "Signing in…" : "Creating your account…";
+    try {
+      const out = mode === "signin"
+        ? await BR.login({ email, password })
+        : await BR.register({ name, email, password, craft: $("fCraft").value });
+      verified = true;
+      $("doneName").textContent = String(out.user.name).split(" ")[0];
+      BR.$$("#step3 a").forEach((a) => (a.href = a.href.replace("account.html", next)));
+      $("acTitle").textContent = "You're in";
+      ["step1", "step2"].forEach((id) => ($(id).hidden = true));
+      $("step3").hidden = false;
+      BR.$$(".step-dots i").forEach((d) => d.classList.add("on"));
+      BR.toast(mode === "signin" ? "Welcome back" : "Account created — welcome aboard", "spark");
+      pass.value = "";
+      setTimeout(() => (location.href = next), 900);
+    } catch (err) {
+      BR.toast(err.message, "x");
+      if (err.status === 409) setMode("signin");
+      if (err.network) $("step1Hint").textContent = "Server unreachable — start it with `node server/index.js`.";
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = label;
+    }
+  });
+
+  /* ---------------- forgot password: recovery email / support ---------------- */
+  $("forgot").addEventListener("click", function (e) {
+    e.preventDefault();
+    BR.toast("Password reset needs a reset-mail key on the server. For now sign in with a one-time code, or set a new password from My account.", "shield");
+    setMode("signin");
+  });
+
+  /* ---------------- one-time code (kept, same account) ---------------- */
+  $("useOtp").addEventListener("click", function () {
+    via = "otp";
+    $("acTitle").textContent = "Sign in with a one-time code";
+    $("acEyebrow").textContent = "Email code";
+    $("nameWrap").hidden = false;
+    $("fPass").value = "";
+    $("pwRules").hidden = true;
+    $("pwMeter").hidden = true;
+    $("pwSubmit").innerHTML = "Send me a code " + BR.icon("arrow");
+    $("forgot").hidden = true;
+    BR.toast("Enter your email, then we send a 4-digit code", "send");
+    /* the same submit button now sends a code instead of a password */
+    $("step1").dataset.flow = "otp";
+  });
+
+  function show(step) {
+    ["step1", "step2", "step3"].forEach((id, i) => ($(id).hidden = i + 1 !== step));
+    ["d1", "d2", "d3"].forEach((id, i) => $(id).classList.toggle("on", i < step));
+  }
+
+  /* OTP branch of the same form: when flow = otp, submit sends the code */
+  $("step1").addEventListener("submit", async function (e) {
+    if ($("step1").dataset.flow !== "otp") return;
+    e.preventDefault();
+    const email = $("fEmail").value.trim();
+    const name = ($("fName").value || "Freelancer").trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return BR.toast("Enter a valid email address", "x");
+    const btn = $("pwSubmit");
+    btn.disabled = true;
+    try {
+      const out = await BR.requestOtp({ identity: email, channel: "email", name, craft: $("fCraft").value });
+      draft = { identity: out.identity, channel: out.channel, name, craft: $("fCraft").value };
+      $("sentTo").textContent = out.identity;
+      if ($("sentVia")) $("sentVia").textContent = "via " + (out.delivery === "email" ? "email" : "demo · shown below");
+      $("demoBox").hidden = !out.demoCode;
+      if (out.demoCode) $("demoCode").textContent = out.demoCode;
+      show(2);
+      const inputs = BR.$$(".otp-digit");
+      inputs.forEach((i) => (i.value = ""));
+      inputs[0].focus();
+      startResend(out.delivery === "demo-inline" ? 24 : 30);
+    } catch (err) {
+      BR.toast(err.message, "x");
+      if (err.status === 429 && err.data && err.data.retryIn) startResend(err.data.retryIn);
+    } finally { btn.disabled = false; }
+  });
+
+  function startResend(secs) {
+    let left = secs || 24;
+    const r = $("resend");
+    clearInterval(timer);
+    r.disabled = true;
+    r.textContent = "Resend in " + left + "s";
+    timer = setInterval(function () {
+      left--;
+      if (left <= 0) { clearInterval(timer); r.disabled = false; r.textContent = "Resend code"; }
+      else r.textContent = "Resend in " + left + "s";
+    }, 1000);
+  }
+
+  $("resend").addEventListener("click", async function () {
+    if (this.disabled) return;
+    try {
+      const out = await BR.requestOtp(draft);
+      if (out.demoCode) { $("demoBox").hidden = false; $("demoCode").textContent = out.demoCode; }
+      BR.$$(".otp-digit").forEach((i) => (i.value = ""));
+      BR.$$(".otp-digit")[0].focus();
+      BR.toast("New code sent", "send");
+      startResend(24);
+    } catch (e) { BR.toast(e.message, "x"); }
+  });
+
+  $("backTo1").addEventListener("click", function () {
+    clearInterval(timer);
+    $("step1").dataset.flow = "";
+    setMode(mode);
+    show(1);
+  });
+
+  const digits = BR.$$(".otp-digit");
+  digits.forEach(function (inp, i) {
+    inp.addEventListener("input", function () {
+      inp.value = inp.value.replace(/\D/g, "").slice(0, 1);
+      if (inp.value && i < 3) digits[i + 1].focus();
+      if (digits.every((d) => d.value)) tryVerify();
+    });
+    inp.addEventListener("keydown", function (e) {
+      if (e.key === "Backspace" && !inp.value && i > 0) digits[i - 1].focus();
+    });
+    inp.addEventListener("paste", function (e) {
+      const t = (e.clipboardData.getData("text") || "").replace(/\D/g, "").slice(0, 4);
+      if (t.length) { e.preventDefault(); t.split("").forEach((c, k) => (digits[k].value = c)); if (t.length === 4) tryVerify(); }
+    });
+  });
+
+  async function tryVerify() {
+    if (verified) return;
+    const code = digits.map((d) => d.value).join("");
+    if (code.length < 4) return;
+    const btn = $("verify");
+    btn.disabled = true;
+    try {
+      const out = await BR.verifyOtp({ identity: draft.identity, code, name: draft.name, craft: draft.craft });
+      verified = true;
+      $("doneName").textContent = String(out.user.name).split(" ")[0];
+      BR.$$("#step3 a").forEach((a) => (a.href = next === "account.html" ? a.getAttribute("href") : next));
+      show(3);
+      BR.toast(out.created ? "Account created — welcome aboard" : "Welcome back", "spark");
+      clearInterval(timer);
+      setTimeout(() => (location.href = next), 1100);
+    } catch (e) {
+      digits.forEach((d) => (d.value = ""));
+      digits[0].focus();
+      BR.toast(e.message, "x");
+      if (e.data && e.data.attemptsLeft !== undefined)
+        $("step2").querySelector(".tiny.muted").textContent = e.data.attemptsLeft + " attempts left on this code.";
+    } finally { btn.disabled = false; }
+  }
+  $("verify").addEventListener("click", tryVerify);
+  BR.initReveal();
+});
+</script>
+</body>
+</html>

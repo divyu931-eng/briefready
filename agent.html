@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Live Agent — BriefReady</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230e1513'/%3E%3Cpath d='M12 4l1.9 5.1L19 11l-5.1 1.9L12 18l-1.9-5.1L5 11l5.1-1.9L12 4z' fill='%238bd3b4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/agent.css">
+</head>
+<body>
+<div class="bg-stack">
+  <div class="bg-layer" data-scene="morning" style="background-image:url(assets/env/morning.jpg)"></div>
+  <div class="bg-layer" data-scene="afternoon" style="background-image:url(assets/env/afternoon.jpg)"></div>
+  <div class="bg-layer" data-scene="thunderstorm" style="background-image:url(assets/env/thunderstorm.jpg)"></div>
+  <div class="bg-layer" data-scene="sunset" style="background-image:url(assets/env/sunset.jpg)"></div>
+  <div class="bg-layer" data-scene="night" style="background-image:url(assets/env/night.jpg)"></div>
+</div>
+<div class="bg-scrim"></div>
+<div class="bg-grain"></div>
+<div class="beam"></div>
+<div id="navHost"></div>
+
+<main>
+  <div class="wrap agent-wrap">
+    <!-- left rail -->
+    <aside class="agent-rail">
+      <div class="glass glass-pad" data-reveal>
+        <div class="row" style="gap:11px">
+          <span class="agent-orb" id="orb"></span>
+          <div><b style="font-size:14.5px">Brief’s assistant</b><div class="tiny muted"><span class="live-dot"></span>always on · replies instantly</div></div>
+        </div>
+        <hr class="hr" style="margin:16px 0">
+        <div class="field"><label>Reply language</label>
+          <select class="input" id="langSel">
+            <option value="auto">Auto-detect (40+ languages)</option>
+            <option value="en">English</option>
+            <option value="hi">हिन्दी (Hindi)</option>
+            <option value="hinglish">Hinglish</option>
+            <option value="es">Español</option>
+            <option value="ar">العربية</option>
+            <option value="fr">Français</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+        <div class="row between" style="margin-top:14px">
+          <span class="tiny muted">Speak replies aloud</span>
+          <button class="toggle" id="ttsToggle" aria-pressed="false"><i></i></button>
+        </div>
+        <hr class="hr" style="margin:16px 0">
+        <span class="eyebrow">Agent modes</span>
+        <div class="modes" id="modes">
+          <button class="mode on" data-mode="scope">{{shield}} Scope coach</button>
+          <button class="mode" data-mode="client">{{chat}} Client replies</button>
+          <button class="mode" data-mode="price">{{wallet}} Pricing</button>
+          <button class="mode" data-mode="deadline">{{clock}} Deadlines</button>
+          <button class="mode" data-mode="translate">{{globe}} Translate</button>
+        </div>
+      </div>
+      <div class="glass glass-pad" data-reveal data-delay="80">
+        <span class="eyebrow">Try asking</span>
+        <div class="prompts" id="prompts"></div>
+      </div>
+      <div class="glass glass-pad" data-reveal data-delay="120">
+        <span class="eyebrow">Voice notes</span>
+        <p class="tiny muted" style="margin-top:8px">Tap the mic and speak — the agent transcribes, answers and can read the reply back in your language. Works best in Chrome or Edge.</p>
+      </div>
+    </aside>
+
+    <!-- chat -->
+    <section class="glass chat" data-reveal data-delay="60">
+      <header class="chat-head">
+        <div class="row" style="gap:11px">
+          <span class="avatar lg" style="background:linear-gradient(140deg,#8bd3b4,#3f6f5c);color:#0d1513">BR</span>
+          <div><b style="font-size:15px">Brief’s assistant</b>
+            <div class="tiny muted" id="statusLine">Ask about scope, pricing, or paste a client message</div></div>
+        </div>
+        <div class="row" style="gap:8px">
+          <span class="chip tiny mint"><span class="dot"></span>Live</span>
+          <button class="btn btn-sm btn-icon btn-ghost" id="clearChat" title="Clear chat">✕</button>
+        </div>
+      </header>
+
+      <div class="chat-body" id="chatBody"></div>
+
+      <div class="chat-input">
+        <button class="mic-btn" id="micBtn" title="Hold to talk">
+          <span class="mic-ring"></span><span class="mic-ring d2"></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3a3 3 0 00-3 3v6a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3M8 21h8"/></svg>
+        </button>
+        <div class="input-shell">
+          <textarea id="chatInput" rows="1" placeholder="Type, paste a client message, or hold the mic…"></textarea>
+          <div class="input-meta">
+            <button class="chip tiny" id="attachScope">Attach scope</button>
+            <span class="tiny muted" id="langHint">auto-detect</span>
+          </div>
+        </div>
+        <button class="send-btn" id="sendBtn" title="Send">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-3-6-7-2z"/></svg>
+        </button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/shell.js"></script>
+<script src="assets/js/agent.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){ BR.ready.then(function(){ BR.initAgent() }); BR.initReveal(); });
+</script>
+</body>
+</html>

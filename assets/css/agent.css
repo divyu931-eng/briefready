@@ -1,0 +1,100 @@
+/* ============ agent.css ============ */
+.agent-wrap{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
+.agent-rail{display:flex;flex-direction:column;gap:14px;position:sticky;top:calc(var(--nav-h) + 26px)}
+
+.agent-orb{
+  width:36px;height:36px;border-radius:13px;flex:none;
+  background:conic-gradient(from 140deg,#8bd3b4,#b9d1ff,#f4f1e6,#8bd3b4);
+  box-shadow:0 8px 22px -10px rgba(139,211,180,.9);
+  animation:orbSpin 9s linear infinite;position:relative;
+}
+.agent-orb::after{content:"";position:absolute;inset:7px;border-radius:8px;background:rgba(10,16,14,.82)}
+.agent-orb.speaking{animation-duration:2.4s}
+@keyframes orbSpin{to{transform:rotate(360deg)}}
+.live-dot{width:5px;height:5px;border-radius:50%;background:#8bd3b4;display:inline-block;margin-right:5px;box-shadow:0 0 8px #8bd3b4;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+.toggle{width:42px;height:24px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.07);position:relative;transition:.3s}
+.toggle i{position:absolute;top:2.5px;left:2.5px;width:17px;height:17px;border-radius:50%;background:rgba(255,255,255,.55);transition:.3s var(--ease)}
+.toggle.on{background:rgba(139,211,180,.35);border-color:rgba(139,211,180,.6)}
+.toggle.on i{left:21px;background:#d8f7e7}
+
+.modes{display:flex;flex-direction:column;gap:4px;margin-top:10px}
+.mode{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:11px;font-size:12.5px;font-weight:550;color:var(--ink-2);text-align:left;transition:.25s}
+.mode svg{width:14px;height:14px;opacity:.75}
+.mode:hover{background:rgba(255,255,255,.07);color:var(--ink)}
+.mode.on{background:rgba(255,255,255,.12);color:var(--ink)}
+.mode.on svg{opacity:1;color:#a6e6c8}
+
+.prompts{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.prompt{
+  text-align:left;font-size:12px;padding:9px 11px;border-radius:11px;border:1px solid var(--line-soft);
+  background:rgba(255,255,255,.03);color:var(--ink-2);transition:.3s var(--ease);line-height:1.4;
+}
+.prompt:hover{background:rgba(255,255,255,.09);color:var(--ink);transform:translateX(3px);border-color:rgba(255,255,255,.2)}
+
+/* chat */
+.chat{display:flex;flex-direction:column;height:calc(100vh - var(--nav-h) - 46px);min-height:560px;overflow:hidden}
+.chat-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line-soft)}
+.chat-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
+.chat-body::-webkit-scrollbar{width:5px}
+.chat-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.14);border-radius:9px}
+
+.msg{display:flex;flex-direction:column;gap:5px;max-width:78%;animation:msgIn .5s var(--ease) both}
+@keyframes msgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.msg.agent{align-self:flex-start}
+.msg.user{align-self:flex-end;align-items:flex-end}
+.bubble{
+  padding:12px 15px;border-radius:16px;font-size:13.5px;line-height:1.6;
+  border:1px solid var(--line-soft);background:rgba(255,255,255,.07);color:var(--ink);
+  backdrop-filter:blur(12px);
+}
+.msg.agent .bubble{border-top-left-radius:6px;background:linear-gradient(158deg,rgba(255,255,255,.11),rgba(255,255,255,.04))}
+.msg.user .bubble{border-top-right-radius:6px;background:linear-gradient(158deg,rgba(139,211,180,.24),rgba(139,211,180,.1));border-color:rgba(139,211,180,.28)}
+.bubble p{margin:0 0 7px;color:inherit;font-size:13.5px;animation:fadeUp .45s var(--ease) both}
+.bubble p:last-child{margin-bottom:0}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.bubble.typing{display:flex;gap:5px;padding:14px 16px}
+.bubble.typing span{width:6px;height:6px;border-radius:50%;background:var(--ink-3);animation:bounce 1.2s infinite}
+.bubble.typing span:nth-child(2){animation-delay:.15s}
+.bubble.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.msg-meta{font-size:9.5px;color:var(--ink-3);letter-spacing:.05em;padding:0 4px;text-transform:lowercase}
+
+.chat-input{display:flex;align-items:flex-end;gap:10px;padding:14px 16px 16px;border-top:1px solid var(--line-soft);background:rgba(9,14,13,.32)}
+.input-shell{flex:1;border-radius:16px;border:1px solid var(--line);background:rgba(10,15,14,.5);padding:9px 12px 7px;transition:.25s}
+.input-shell:focus-within{border-color:rgba(240,235,216,.5);box-shadow:0 0 0 4px rgba(240,235,216,.06)}
+.input-shell textarea{
+  width:100%;background:none;border:0;outline:none;resize:none;font-size:13.5px;line-height:1.5;
+  max-height:120px;color:var(--ink);font-family:inherit;
+}
+.input-shell textarea::placeholder{color:rgba(242,244,242,.32)}
+.input-meta{display:flex;align-items:center;justify-content:space-between;margin-top:6px;gap:8px}
+.input-meta .chip{padding:3px 8px;font-size:10px}
+
+.mic-btn{
+  position:relative;width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;
+  border:1px solid var(--line);background:rgba(255,255,255,.08);transition:.3s var(--ease);
+}
+.mic-btn svg{width:19px;height:19px;position:relative;z-index:2}
+.mic-btn:hover{background:rgba(255,255,255,.15);transform:translateY(-2px)}
+.mic-btn.live{background:rgba(255,156,143,.24);border-color:rgba(255,156,143,.7)}
+.mic-ring{position:absolute;inset:0;border-radius:15px;border:1px solid rgba(255,156,143,.6);opacity:0}
+.mic-btn.live .mic-ring{animation:ringOut 1.6s infinite}
+.mic-btn.live .mic-ring.d2{animation-delay:.8s}
+@keyframes ringOut{0%{transform:scale(1);opacity:.8}100%{transform:scale(1.7);opacity:0}}
+.send-btn{
+  width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;
+  background:linear-gradient(180deg,#f4f1e6,#ded8c6);color:#121815;
+  box-shadow:0 12px 26px -14px rgba(240,235,216,.8);transition:.3s var(--ease);
+}
+.send-btn svg{width:19px;height:19px}
+.send-btn:hover{transform:translateY(-2px) scale(1.03)}
+.send-btn:active{transform:scale(.97)}
+
+@media (max-width:1080px){
+  .agent-wrap{grid-template-columns:1fr}
+  .agent-rail{position:static;order:2}
+  .chat{height:auto;min-height:70vh;order:1}
+  .msg{max-width:92%}
+}

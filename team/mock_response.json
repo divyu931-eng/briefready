@@ -1,0 +1,83 @@
+{
+  "confirmed": [
+    {
+      "id": "C1",
+      "requirement": "Build a website for a cafe",
+      "exact_quote": "I need a website for my cafe",
+      "speaker": "Client"
+    },
+    {
+      "id": "C2",
+      "requirement": "Website should have 3 pages",
+      "exact_quote": "3 pages: home, menu, contact",
+      "speaker": "Client"
+    }
+  ],
+  "unclear": [
+    {
+      "id": "U1",
+      "term": "modern",
+      "source_quote": "make it look modern",
+      "client_perspective_hint": "Probable intent: a current, clean visual style. Not agreed scope.",
+      "scope_risk": "No reference design given, so revisions may be open-ended."
+    },
+    {
+      "id": "U2",
+      "term": "ASAP",
+      "source_quote": "need it ASAP",
+      "client_perspective_hint": "Probable intent: a near-term deadline. Exact date unknown.",
+      "scope_risk": "Rush expectations without a date can trigger unpaid overtime."
+    }
+  ],
+  "missing": [
+    {
+      "id": "M1",
+      "topic": "deadline",
+      "status": "To be confirmed",
+      "description": "No calendar date given for delivery."
+    },
+    {
+      "id": "M2",
+      "topic": "budget",
+      "status": "To be confirmed",
+      "description": "Client has not stated a budget or price."
+    },
+    {
+      "id": "M3",
+      "topic": "content",
+      "status": "To be confirmed",
+      "description": "Unknown whether client will supply menu text and photos."
+    }
+  ],
+  "deliverables": [
+    {
+      "name": "3-page cafe website (home, menu, contact)",
+      "exact_quote": "3 pages: home, menu, contact",
+      "client_price": null
+    }
+  ],
+  "client_questions": [
+    {
+      "question": "What date do you need the website live by?",
+      "priority": "high",
+      "linked_missing_ids": ["M1"]
+    },
+    {
+      "question": "What budget have you set for this project?",
+      "priority": "high",
+      "linked_missing_ids": ["M2"]
+    },
+    {
+      "question": "Could you share an example of the 'modern' look you have in mind, and will you send the menu text and photos?",
+      "priority": "medium",
+      "linked_missing_ids": ["M3"]
+    }
+  ],
+  "validation_warnings": [],
+  "meta": {
+    "model": "gemini-2.5-flash",
+    "schema_version": "1.0",
+    "source_chars": 0,
+    "mock": true
+  }
+}

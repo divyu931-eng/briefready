@@ -1,0 +1,980 @@
+/* ============ landing.css ============ */
+
+/* ============================================================
+   HERO — one glass band. The studio photo is the band's own
+   background, so the desk objects and the copy sit on the SAME
+   plane and nothing ever floats over a different image.
+   ============================================================ */
+.hero{padding-top:10px;padding-bottom:56px}
+.hero-stage{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);
+  gap:clamp(18px,3vw,54px);align-items:center;
+  /* never taller than the screen, never shorter than a comfortable band */
+  min-height:clamp(500px, calc(100svh - var(--nav-h) - 54px), 760px);
+  padding:clamp(22px,3.2vw,46px) clamp(20px,3vw,50px) clamp(26px,3.4vw,48px);
+  border-radius:30px;border:1px solid var(--line);
+  box-shadow:0 40px 90px -50px rgba(0,0,0,.9), inset 0 1px 0 rgba(255,255,255,.08);
+  background:#0d1211;
+}
+/* the photograph, painted into the band */
+.hero-shot{position:absolute;inset:0;z-index:-1;border-radius:inherit;overflow:hidden}
+.hero-shot-l{
+  position:absolute;inset:0;background-size:cover;background-position:center;
+  opacity:0;transform:scale(1.05);transition:opacity 1.05s var(--ease),transform 16s linear;
+  filter:brightness(calc(var(--bright) * 1.02)) saturate(1.03);
+}
+.hero-shot-l.on{opacity:1;transform:scale(1.005)}
+/* a smaller file paints instantly on phones; both are the same photograph */
+.hero-shot-mobile{display:none}
+@media (max-width:760px){
+  .hero-shot-l[data-mobile="1"]{display:block}
+}
+.hero-shot-scrim{
+  position:absolute;inset:0;
+  background:
+    linear-gradient(94deg,rgba(6,10,9,.94) 0%,rgba(7,11,10,.84) 32%,rgba(7,11,10,.42) 52%,rgba(7,11,10,.10) 68%,rgba(6,10,9,.30) 100%),
+    linear-gradient(180deg,rgba(5,9,8,.52),rgba(4,7,6,0) 26%,rgba(3,6,5,.10) 70%,rgba(3,6,5,.62));
+}
+.hero-shot-grain{
+  position:absolute;inset:0;opacity:.16;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='160' height='160' filter='url(%23n)' opacity='.5'/></svg>");
+}
+.hero-copy{position:relative;z-index:2;max-width:none;pointer-events:none}
+.hero-copy > *{pointer-events:auto}
+.hero-copy h1{margin:18px 0 16px;max-width:15ch;text-shadow:0 2px 30px rgba(3,8,7,.65)}
+.hero-copy .lede{max-width:44ch;margin:0;text-shadow:0 1px 18px rgba(3,8,7,.8)}
+.hero-copy > .row{row-gap:8px}
+.hero-copy .btn{white-space:nowrap}
+.hero-facts{margin-top:26px}
+.hero-free{margin-top:22px}
+.hero-copy h1 em{
+  font-style:normal;background:linear-gradient(96deg,#f7f2e2,#a9e6c9 60%,#c9d7ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero-hint,.hero-scroll{
+  position:absolute;z-index:3;font-size:11px;letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(233,228,214,.5);pointer-events:none;
+}
+.hero-hint{right:clamp(20px,3vw,50px);bottom:10px;display:flex;align-items:center;gap:8px;font-size:10px;letter-spacing:.12em;color:rgba(233,228,214,.42)}
+.hero-hint:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 0 rgba(139,211,180,.6);animation:hsPulse 2.4s var(--ease) infinite}
+.hero-scroll{left:clamp(20px,3vw,50px);bottom:9px;transform:none;letter-spacing:.26em;font-size:9.5px;color:rgba(233,228,214,.38)}
+.hero-scroll:before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;
+  border-right:1.4px solid currentColor;border-bottom:1.4px solid currentColor;
+  transform:translateY(-1px) rotate(45deg)}
+
+@keyframes hsPulse{0%{box-shadow:0 0 0 0 rgba(139,211,180,.55)}70%{box-shadow:0 0 0 9px rgba(139,211,180,0)}100%{box-shadow:0 0 0 0 rgba(139,211,180,0)}}
+.hero-facts{display:flex;gap:34px;margin-top:30px;flex-wrap:wrap}
+.hero-facts div{display:flex;flex-direction:column;gap:3px}
+.hero-facts b{font-size:23px;font-weight:600;letter-spacing:-.03em}
+.hero-facts span{font-size:11.5px;color:var(--ink-3);letter-spacing:.02em}
+.hero-free{margin-top:26px}
+.avs{display:flex}
+.avs i{
+  width:27px;height:27px;border-radius:50%;margin-left:-8px;display:grid;place-items:center;
+  font-style:normal;font-size:9.5px;font-weight:700;background:linear-gradient(140deg,#3c4a44,#232c29);
+  border:1.5px solid rgba(255,255,255,.22);color:#dfe7e3;
+}
+.avs i:first-child{margin-left:0}
+
+/* hero product card */
+.hero-card{padding:0;animation:floaty 9s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
+.hc-top{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line-soft)}
+.tl{width:8px;height:8px;border-radius:50%;opacity:.85}
+.hc-body{display:grid;grid-template-columns:.92fr 1.08fr;gap:0}
+.hc-source{padding:16px 16px 18px;border-right:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+.wa{display:flex;flex-direction:column;gap:8px}
+.wa-msg{
+  padding:9px 11px;border-radius:13px 13px 13px 4px;background:rgba(255,255,255,.08);
+  font-size:11.5px;line-height:1.45;color:var(--ink-2);border:1px solid rgba(255,255,255,.07);
+}
+.wa-msg b{display:block;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:3px}
+.wa-msg.me{background:rgba(139,211,180,.13);border-color:rgba(139,211,180,.2);border-radius:13px 13px 4px 13px;align-self:flex-end;max-width:92%}
+.hc-scan{
+  display:flex;align-items:center;gap:7px;margin-top:14px;font-size:10.5px;color:var(--ink-3);
+  position:relative;overflow:hidden;padding:7px 9px;border-radius:9px;border:1px solid var(--line-soft);
+}
+.hc-scan span{
+  width:7px;height:7px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 9px var(--accent-2);
+  animation:pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{opacity:.35;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+.hc-out{padding:16px;display:flex;flex-direction:column;gap:10px}
+.hc-buckets{display:flex;flex-direction:column;gap:6px}
+.bkt{
+  border-radius:11px;padding:8px 10px;border:1px solid var(--line-soft);background:rgba(255,255,255,.04);
+  display:flex;flex-direction:column;gap:2px;
+}
+.bkt-h{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.bkt-h svg{width:11px;height:11px}
+.bkt em{font-style:normal;font-size:11px;color:var(--ink-2);line-height:1.4}
+.bkt.confirm{border-color:rgba(139,211,180,.28);background:rgba(139,211,180,.09)}
+.bkt.confirm .bkt-h{color:#a6e6c8}
+.bkt.unclear{border-color:rgba(255,207,139,.28);background:rgba(255,207,139,.08)}
+.bkt.unclear .bkt-h{color:#ffd9a3}
+.bkt.missing{border-color:rgba(255,156,143,.26);background:rgba(255,156,143,.07)}
+.bkt.missing .bkt-h{color:#ffb8ae}
+.hc-brief{
+  border-radius:13px;border:1px solid var(--line);background:rgba(9,14,13,.42);padding:11px 12px;
+  display:flex;flex-direction:column;gap:7px;
+}
+.cb-line{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink-3);padding-bottom:6px;border-bottom:1px dashed rgba(255,255,255,.08)}
+.cb-line b{color:#ffd9a3;font-weight:600}
+.cb-margin{display:flex;align-items:center;gap:8px;margin-top:2px}
+.cb-margin .bar{flex:1;height:5px}
+.mint{color:#a6e6c8}
+.hc-foot{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;border-top:1px solid var(--line-soft);background:rgba(255,255,255,.02)}
+
+/* marquee */
+.marquee-wrap{padding:0 0 54px}
+.marquee{overflow:hidden;border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);padding:14px 0;
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);}
+.marquee-track{display:flex;gap:26px;align-items:center;white-space:nowrap;animation:slide 38s linear infinite;width:max-content}
+.marquee-track span{font-size:13px;color:var(--ink-3);letter-spacing:.01em}
+.marquee-track .sp{color:rgba(139,211,180,.6)}
+.marquee-track .sp svg{width:11px;height:11px;display:block}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* split head */
+.split-head{max-width:640px;margin-bottom:34px}
+.split-head.center{margin:0 auto 34px;text-align:center}
+.split-head.center .lede{margin-left:auto;margin-right:auto}
+.split-head h2{margin:12px 0 14px}
+.split-head .eyebrow{display:block}
+.split{padding-bottom:70px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.duo-card{display:flex;flex-direction:column;gap:14px}
+.duo-tag{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3)}
+.quote{font-size:19px;line-height:1.45;letter-spacing:-.02em;color:var(--ink)}
+.duo-list{display:flex;flex-direction:column;gap:8px;margin-top:2px;margin-bottom:6px}
+.duo-list div{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink-2)}
+.duo-list .x{width:17px;height:17px;border-radius:6px;display:grid;place-items:center;background:rgba(255,156,143,.14);color:#ffb8ae;flex:none;font-size:10px}
+.duo-list .x.ok{background:rgba(139,211,180,.15);color:#a6e6c8}
+
+
+/* pipeline steps */
+.pipeline{padding-bottom:80px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:32px}
+.step{display:flex;flex-direction:column;gap:9px;min-height:184px;transition:transform .5s var(--ease),border-color .4s,background .4s}
+.step:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.26)}
+.step-n{font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--ink-3)}
+.step h3{font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.step p{font-size:13px;line-height:1.55}
+.step.gate{border-color:rgba(255,207,139,.28);background:linear-gradient(158deg,rgba(255,207,139,.13),rgba(255,255,255,.03))}
+.center{text-align:center}
+
+/* features */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.feat{display:flex;flex-direction:column;gap:12px;min-height:200px;text-decoration:none;position:relative;overflow:hidden}
+.feat h3{font-size:18px;letter-spacing:-.02em}
+.feat p{font-size:13px}
+.feat .feat-link{font-size:12.5px;font-weight:600;color:var(--accent);display:inline-flex;align-items:center;gap:6px;margin-top:auto}
+.feat .feat-link svg{width:13px;height:13px;transition:transform .35s var(--ease)}
+.feat:hover .feat-link svg{transform:translateX(4px)}
+.feat.wide{grid-column:span 2;grid-row:span 1}
+.feat-glow{position:absolute;inset:auto -30% -60% -10%;height:70%;background:radial-gradient(ellipse at center,rgba(139,211,180,.16),transparent 70%);pointer-events:none}
+.mini-board{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 6px}
+.mb-col{
+  display:flex;flex-direction:column;gap:5px;padding:8px;border-radius:12px;
+  background:rgba(9,14,13,.34);border:1px solid var(--line-soft);
+}
+.mb-col span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);margin-bottom:1px}
+.mb-card{
+  font-size:10.5px;padding:6px 7px;border-radius:7px;background:rgba(255,255,255,.07);
+  border-left:2px solid rgba(255,255,255,.2);color:var(--ink-2);
+}
+.mb-card.hi{border-left-color:#ff9c8f;background:rgba(255,156,143,.13);color:#ffd2cc}
+.mb-card.mid{border-left-color:#ffcf8b;background:rgba(255,207,139,.11);color:#ffe4b8}
+.mb-card.hint{background:transparent;border:1px dashed var(--line);color:var(--ink-3)}
+
+/* theme showcase */
+.theme-show{padding-bottom:80px}
+.theme-inner{display:grid;grid-template-columns:1fr 1.15fr;gap:34px;align-items:center;padding:32px}
+.theme-thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.theme-thumbs .tt:first-child{grid-column:span 2;grid-row:span 2}
+.tt{
+  position:relative;border-radius:16px;overflow:hidden;min-height:82px;border:1px solid var(--line);
+  background-size:cover;background-position:center;display:flex;align-items:flex-end;padding:9px;
+  transition:transform .45s var(--ease),border-color .3s;
+}
+.theme-thumbs .tt:first-child{min-height:172px}
+.tt::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,9,8,.05),rgba(4,8,7,.72))}
+.tt span{position:relative;z-index:1;font-size:11px;font-weight:600}
+.tt:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.34)}
+
+/* pricing */
+.price-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.price{display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.price > .chip{align-self:flex-start}
+.price.featured{border-color:rgba(255,207,139,.34);background:linear-gradient(158deg,rgba(255,207,139,.14),rgba(255,255,255,.04));box-shadow:0 40px 80px -40px rgba(255,207,139,.3)}
+.price-num{font-size:40px;font-weight:600;letter-spacing:-.04em;display:flex;align-items:baseline;gap:4px}
+.price-num span{font-size:13px;font-weight:500;color:var(--ink-3)}
+.ticks{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:9px}
+.ticks li{font-size:13px;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.ticks li::before{content:"";width:14px;height:14px;border-radius:5px;flex:none;
+  background:rgba(139,211,180,.16) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a6e6c8' stroke-width='3' stroke-linecap='round'><path d='M4 12.5l5 5L20 6.5'/></svg>") center/9px no-repeat}
+
+/* cta */
+.cta-wrap{padding:70px 0 40px}
+.cta{
+  display:flex;align-items:center;justify-content:space-between;gap:30px;padding:38px 40px;flex-wrap:wrap;
+  border-color:rgba(255,255,255,.2);
+}
+.cta-glow{position:absolute;inset:-40% -10% auto;height:200%;background:radial-gradient(ellipse at 20% 0%,rgba(139,211,180,.2),transparent 55%),radial-gradient(ellipse at 80% 100%,rgba(255,207,139,.14),transparent 60%);pointer-events:none}
+.cta h2{font-size:clamp(24px,3.4vw,40px)}
+.cta p{color:var(--ink-2);margin-top:8px}
+
+/* footer */
+.foot{padding:30px 0 40px;position:relative}
+.foot .brand .mark{width:26px;height:26px;border-radius:9px}
+
+@media (max-width:1080px){
+  .hero{grid-template-columns:1fr;gap:34px;min-height:0;padding-bottom:50px}
+  .hero-copy{max-width:none}
+  .hero-card{max-width:640px}
+  .steps{grid-template-columns:1fr 1fr}
+  .feat-grid{grid-template-columns:1fr 1fr}
+  .feat.wide{grid-column:span 2}
+  .theme-inner{grid-template-columns:1fr}
+  .price-row{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .duo,.steps,.feat-grid{grid-template-columns:1fr}
+  .hc-body{grid-template-columns:1fr}
+  .hc-source{border-right:0;border-bottom:1px solid var(--line-soft)}
+  .hero-facts{gap:20px}
+  .cta{padding:26px}
+}
+
+/* ============================================================
+   Hero hotspots — live objects inside the studio photograph
+   desk puck (agent) · monitor (account) · shelf (community)
+   ============================================================ */
+.hotspots{position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;border-radius:inherit}
+/* the image plane: exactly reproduces background-size:cover + center so that
+   % coordinates map to the photograph on every viewport */
+/* JS sets the exact "background-size:cover" box (see BR.fitHotspots in shell.js)
+   so % coordinates land on the same pixels as the photograph */
+.hs-stage{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:100%;height:100%;aspect-ratio:16/9}
+/* locked to the photo's exact COVER box by BR.fitHotspots — nothing can drift */
+.hs-stage.fit{height:auto}
+.hs{position:absolute;pointer-events:auto;display:block;text-decoration:none;outline:none}
+.hs:focus-visible{outline:2px solid var(--mint);outline-offset:6px;border-radius:14px}
+
+/* ---- shared tooltip ---- */
+.hs-tip{
+  position:absolute;left:50%;bottom:calc(100% + 14px);transform:translate(-50%,8px);
+  width:250px;padding:13px 15px;border-radius:15px;text-align:left;
+  background:rgba(14,20,19,.72);border:1px solid rgba(178,226,204,.22);
+  backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2);
+  box-shadow:0 18px 46px rgba(0,0,0,.45);
+  opacity:0;visibility:hidden;transition:opacity .28s,transform .28s,visibility .28s;
+  z-index:6;
+}
+.hs-tip:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:7px solid transparent;border-top-color:rgba(14,20,19,.72)}
+.hs-tip b{display:block;font-size:13.5px;letter-spacing:-.01em;margin-bottom:4px}
+.hs-tip em{display:block;font-style:normal;font-size:12px;line-height:1.5;color:var(--ink-3)}
+.hs-tip-k{display:block;font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(178,226,204,.72);margin-bottom:6px}
+.hs-tip b{margin-bottom:5px}
+.hs-go{display:inline-flex;align-items:center;gap:5px;margin-top:9px;font-size:11.5px;font-weight:600;color:var(--mint)}
+.hs-go svg{width:12px;height:12px}
+.hs:hover .hs-tip,.hs:focus-visible .hs-tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+
+/* ---- 2. monitor: user details on the real screen ---- */
+/* the iMac glass, measured off the photograph: x 41.6→57.4%, y 39.4→55.6% */
+.hs-screen{left:41.6%;top:39.4%;width:15.8%;height:16.2%}
+@keyframes hsNudge{0%,86%,100%{filter:none}92%{filter:drop-shadow(0 0 7px rgba(150,230,200,.55))}}
+.hs-frame{
+  /* the monitor is photographed at an angle, so the overlay is clipped to the
+     exact four corners of the glass — nothing spills onto the bezel or desk */
+  clip-path:polygon(0% 2.8%,100% 0%,100% 99.5%,0% 98.1%);
+  -webkit-clip-path:polygon(0% 2.8%,100% 0%,100% 99.5%,0% 98.1%);
+  position:absolute;inset:0;overflow:hidden;
+  border-radius:3px 3px 2px 2px / 3px 3px 2px 2px;
+  background:rgba(9,16,15,0);
+  box-shadow:inset 0 0 0 1px rgba(150,230,200,0);
+  transition:background .32s,box-shadow .32s;
+}
+.hs-frame:after{ /* the "tap me" sheen that sweeps the screen on hover */
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 30%,rgba(190,240,220,.16) 48%,transparent 62%);
+  transform:translateX(-120%);transition:transform .7s var(--ease);
+}
+.hs-screen:hover .hs-frame:after{transform:translateX(120%)}
+.hs-screen:hover .hs-frame,.hs-screen:focus-visible .hs-frame{
+  background:rgba(7,13,12,.72);
+  box-shadow:inset 0 0 0 1.5px rgba(150,230,200,.5),inset 0 0 40px rgba(140,224,189,.18);
+}
+.hs-ui{position:absolute;inset:0;padding:5.5% 6%;display:flex;flex-direction:column;gap:3.5%;
+  font-family:var(--mono,ui-monospace,monospace);opacity:0;transform:translateY(6px);
+  transition:opacity .3s .05s,transform .3s .05s}
+.hs-ui-h{display:flex;align-items:center;gap:5px;font-size:.62em;color:#dff5ea;line-height:1}
+.hs-av{width:1.55em;height:1.55em;border-radius:4px;background:linear-gradient(150deg,#bdf0d8,#8ad0b2);
+  color:#0d1a16;display:grid;place-items:center;font-size:.62em;font-weight:700;font-style:normal}
+.hs-ui-h b{font-size:.72em;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hs-lv{margin-left:auto;font-style:normal;font-size:.55em;padding:2px 4px;border-radius:4px;
+  background:rgba(140,224,189,.16);color:#bdf0d8;border:1px solid rgba(140,224,189,.28)}
+.hs-ui-bars{display:flex;flex-direction:column;gap:2px}
+.hs-ui-bars i{height:2px;border-radius:2px;background:linear-gradient(90deg,#8ad0b2,rgba(138,208,178,.12))}
+.hs-ui-row{display:flex;justify-content:space-between;font-size:.58em;color:rgba(223,245,234,.6);line-height:1.5}
+.hs-ui-row b{color:#dff5ea;font-weight:600}
+.hs-ui-cta{margin-top:auto;display:flex;align-items:center;gap:3px;font-size:.56em;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:#0d1a16;background:#bdf0d8;
+  padding:4px 6px;border-radius:5px;align-self:flex-start}
+.hs-ui-cta svg{width:7px;height:7px}
+.hs-screen:hover .hs-ui,.hs-screen:focus-visible .hs-ui{opacity:1;transform:none}
+.hs-screen .hs-tip{bottom:auto;top:calc(100% + 12px)}
+.hs-screen .hs-tip:after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:rgba(14,20,19,.72)}
+
+/* ---- desktop-only floats; mobile gets a clean chip row instead ---- */
+.hs-mobile{display:none}
+@media (max-width:900px){
+  .hotspots{display:none}
+  .hs-mobile{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+}
+
+/* ============================================================
+   THE THREE OBJECTS — placed on the pixels where they exist in the
+   photograph (coordinates measured off assets/env/morning.jpg at 1600×900)
+   ============================================================ */
+
+/* ---------- 1 · Alexa speaker: squat mesh puck, sitting on the wood ---------- */
+.hs-alexa{left:59.4%;top:82.4%;width:4.7%;height:7.4%}
+
+/* live light thrown on the wood */
+.al-halo{
+  position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);
+  width:250%;height:60%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(120,190,255,.36),rgba(120,190,255,.07) 58%,transparent 76%);
+  filter:blur(11px);opacity:.55;animation:al-breathe 4.4s ease-in-out infinite;
+}
+.al-contact{
+  position:absolute;left:50%;bottom:-2%;transform:translateX(-50%);
+  width:126%;height:14%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.82),rgba(0,0,0,.28) 62%,transparent 84%);
+  filter:blur(3px);
+}
+/* the puck: 100% wide, 74% tall — width ≈ 1.55 × height */
+.al-dev{
+  position:absolute;left:50%;bottom:4%;transform:translateX(-50%);
+  width:100%;height:74%;transition:transform .42s cubic-bezier(.2,.9,.25,1),filter .42s;
+  filter:drop-shadow(0 9px 13px rgba(0,0,0,.66));
+}
+.al-topface{
+  position:absolute;inset:0 0 62% 0;border-radius:50%/44%;
+  background:radial-gradient(ellipse at 50% 34%,#20313b,#0c1418 76%);
+  box-shadow:inset 0 1px 0 rgba(190,225,255,.24);
+}
+.al-ring{
+  position:absolute;left:50%;top:9%;transform:translateX(-50%);
+  width:64%;height:20%;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(160,210,255,.98),rgba(96,164,255,.4) 58%,transparent 76%);
+  opacity:.9;animation:al-ring 2.6s ease-in-out infinite;
+}
+@keyframes al-ring{0%,100%{opacity:.55;filter:blur(.6px)}50%{opacity:1;filter:blur(1.6px)}}
+.al-body{
+  position:absolute;left:6%;right:6%;top:33%;bottom:0;border-radius:14%/22%;
+  background:linear-gradient(180deg,#1b2b33,#101a20 62%,#0a1114);
+  box-shadow:inset 0 6px 14px rgba(0,0,0,.55),inset 0 -4px 10px rgba(0,0,0,.5);
+  overflow:hidden;
+}
+.al-mesh{position:absolute;inset:0;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),
+                   repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 3px);
+  opacity:.6}
+.al-sheen{position:absolute;left:8%;top:4%;width:34%;height:92%;border-radius:50%;
+  background:linear-gradient(100deg,rgba(255,255,255,.16),transparent 72%);filter:blur(2px)}
+.al-shade{position:absolute;right:0;top:0;width:34%;height:100%;
+  background:linear-gradient(270deg,rgba(0,0,0,.55),transparent)}
+.al-foot{position:absolute;left:10%;right:10%;bottom:-2%;height:9%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,.85))}
+.al-reflection{position:absolute;left:8%;right:8%;bottom:-16%;height:16%;border-radius:50%;
+  background:linear-gradient(180deg,rgba(0,0,0,.34),transparent);filter:blur(4px)}
+.hs-alexa:hover .al-dev,.hs-alexa:focus-visible .al-dev{
+  transform:translateX(-50%) translateY(-4px) scale(1.06);filter:drop-shadow(0 14px 18px rgba(0,0,0,.7))}
+.hs-alexa:after{
+  content:"";position:absolute;left:50%;top:50%;width:150%;height:150%;transform:translate(-50%,-50%);
+  border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(150,205,255,.16);animation:al-tap 3.6s ease-out infinite;
+}
+@keyframes al-tap{0%{opacity:.55;transform:translate(-50%,-50%) scale(.8)}70%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.25)}}
+@keyframes al-breathe{0%,100%{opacity:.45}50%{opacity:.95}}
+/* ---------- 2 · the chai cup that is actually in the photo ---------- */
+/* the real mug in the photograph: x 52.3→57.7%, y 74.1→84.6% */
+.hs-chai{left:52.3%;top:74.1%;width:5.4%;height:10.5%}
+.ch-ring{
+  position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);
+  width:104%;height:64%;border-radius:50%;
+  border:2px solid rgba(159,240,205,.55);
+  box-shadow:0 0 18px rgba(159,240,205,.18),inset 0 0 14px rgba(159,240,205,.12);
+  animation:ch-ring 3.2s ease-in-out infinite;
+}
+.ch-ring:before{
+  content:"";position:absolute;inset:-1px;border-radius:50%;
+  border:1.5px solid rgba(140,224,189,.34);animation:ch-pulse 3.2s cubic-bezier(.2,.8,.3,1) 1.2s infinite;
+}
+@keyframes ch-ring{0%,100%{transform:translate(-50%,-50%) scale(.96);opacity:.55}50%{transform:translate(-50%,-50%) scale(1.05);opacity:1}}
+@keyframes ch-pulse{0%{opacity:.7;transform:scale(.9)}70%,100%{opacity:0;transform:scale(1.4)}}
+.ch-steam{position:absolute;left:50%;bottom:74%;transform:translateX(-50%);display:flex;gap:4px;opacity:0;transition:opacity .35s}
+.ch-steam i{
+  width:3px;height:16px;border-radius:2px;
+  background:linear-gradient(180deg,transparent,rgba(240,248,244,.7));
+  animation:ch-steam 2.6s ease-in-out infinite;
+}
+.ch-steam i:nth-child(2){animation-delay:.5s;height:20px}
+.ch-steam i:nth-child(3){animation-delay:1s}
+@keyframes ch-steam{0%{opacity:0;transform:translateY(4px) scaleY(.6)}45%{opacity:.85}100%{opacity:0;transform:translateY(-16px) scaleY(1.15)}}
+.ch-badge{
+  position:absolute;left:106%;top:20%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:3px;padding:1px 5px;border-radius:999px;
+  font-size:8px;font-weight:600;color:#0d1513;background:rgba(159,240,205,.92);
+  box-shadow:0 3px 8px rgba(0,0,0,.4);
+}
+.ch-badge svg{width:8px;height:8px}
+.hs-chai:hover .ch-steam,.hs-chai:focus-visible .ch-steam{opacity:1}
+.hs-chai:hover .ch-ring{border-color:rgba(159,240,205,.85)}
+.hs-chai .hs-tip{width:250px;bottom:calc(100% + 26px)}
+
+/* ---------- 3 · the plant pot on the right of the desk ---------- */
+/* the plant pot in the photograph: x 66.1→73.1%, y 69.0→82.2% */
+.hs-plant{left:66.1%;top:69%;width:7%;height:13.2%}
+.pt-ring{
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:104%;height:96%;border-radius:50%;
+  border:1.5px dashed rgba(159,240,205,.5);
+  animation:pt-spin 26s linear infinite;
+}
+@keyframes pt-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.pt-badge{
+  position:absolute;left:50%;top:-26%;transform:translateX(-50%);z-index:5;
+  display:inline-flex;align-items:center;gap:3px;padding:1.5px 7px;border-radius:999px;
+  font-size:8.5px;font-weight:700;line-height:1.35;letter-spacing:.01em;
+  color:#0d1513;background:rgba(159,240,205,.94);
+  box-shadow:0 3px 8px rgba(0,0,0,.45);white-space:nowrap;
+}
+.pt-badge svg{width:8px;height:8px;display:block}
+.pt-badge svg{width:8px;height:8px}
+.pt-leaf{
+  position:absolute;left:50%;bottom:96%;transform:translateX(-50%);
+  font-size:9px;letter-spacing:.1em;color:rgba(223,245,234,.75);white-space:nowrap;opacity:0;transition:opacity .3s;
+}
+.hs-plant:hover .pt-ring{border-color:rgba(159,240,205,.8);animation-duration:9s}
+.hs-plant:hover .pt-leaf{opacity:1}
+.hs-plant .hs-tip{width:244px;bottom:calc(100% + 24px)}
+
+
+/* ============================================================
+   HOTSPOTS FOLLOW THE PHOTOGRAPH.
+   Each scene is a different photograph and the objects sit in
+   different places in each one. So the hotspot geometry is
+   per-scene, not one set of percentages for all five.
+   morning = the original measured values (unchanged).
+   ============================================================ */
+/* --- afternoon: light pastel desk, monitor right of centre, no speaker
+       (the Alexa hotspot moves to the pen cup — still a "device" you tap) --- */
+body[data-scene="afternoon"] .hs-screen{left:47.7%;top:33.6%;width:17.7%;height:22%}
+body[data-scene="afternoon"] .hs-chai{left:49.3%;top:62.2%;width:5.0%;height:10.8%}
+body[data-scene="afternoon"] .hs-plant{left:35.7%;top:55.8%;width:7.9%;height:16.5%}
+body[data-scene="afternoon"] .hs-alexa{left:64.3%;top:53.9%;width:3.9%;height:9.9%}
+
+/* --- thunderstorm: CRT monitor, plant wall on the left, desk lamp mid --- */
+body[data-scene="thunderstorm"] .hs-screen{left:57.1%;top:53.9%;width:11.5%;height:15.3%}
+body[data-scene="thunderstorm"] .hs-chai{left:71.1%;top:69.8%;width:3.2%;height:6.3%}
+body[data-scene="thunderstorm"] .hs-plant{left:21.4%;top:59.6%;width:7.1%;height:16.5%}
+body[data-scene="thunderstorm"] .hs-alexa{left:43.6%;top:58.4%;width:7.1%;height:13.9%}
+
+/* --- sunset: desk on the left, brass lamp, tall dried arrangement --- */
+body[data-scene="sunset"] .hs-screen{left:14.3%;top:34.9%;width:20%;height:28.6%}
+body[data-scene="sunset"] .hs-chai{left:37.1%;top:66%;width:3.9%;height:7.6%}
+body[data-scene="sunset"] .hs-plant{left:55.7%;top:36.8%;width:8.6%;height:26.7%}
+body[data-scene="sunset"] .hs-alexa{left:32.9%;top:34.3%;width:8.6%;height:16.5%}
+
+/* --- night: lamp-lit, monitor left of centre, glowing dome lamp --- */
+body[data-scene="night"] .hs-screen{left:28.6%;top:26%;width:21.4%;height:33.6%}
+body[data-scene="night"] .hs-chai{left:27.5%;top:66%;width:7.5%;height:10.1%}
+body[data-scene="night"] .hs-plant{left:51.8%;top:43.8%;width:5.4%;height:10.8%}
+body[data-scene="night"] .hs-alexa{left:15%;top:52%;width:8%;height:20%}
+
+/* the swap itself: a soft crossfade plus a slight parallax drift, so
+   changing the scene feels like lighting, not like a new page */
+.hero-shot-l{transition:opacity .9s var(--ease),transform 18s linear}
+body[data-scene="night"] .hero-shot-scrim{
+  background:
+    linear-gradient(94deg,rgba(4,7,7,.95) 0%,rgba(5,8,8,.85) 32%,rgba(5,8,8,.44) 52%,rgba(4,7,7,.12) 68%,rgba(4,7,7,.35) 100%),
+    linear-gradient(180deg,rgba(3,6,5,.60),rgba(3,6,5,0) 26%,rgba(2,4,4,.16) 70%,rgba(2,4,4,.70));
+}
+body[data-scene="sunset"] .hero-shot-scrim{
+  background:
+    linear-gradient(94deg,rgba(12,7,5,.94) 0%,rgba(14,8,6,.82) 32%,rgba(16,9,6,.40) 52%,rgba(14,8,6,.10) 68%,rgba(10,6,4,.32) 100%),
+    linear-gradient(180deg,rgba(10,6,4,.50),rgba(10,6,4,0) 26%,rgba(8,5,3,.12) 70%,rgba(8,5,3,.62));
+}
+
+/* ============================================================
+   GitHub repository import
+   ============================================================ */
+.gh-import{padding:78px 0 10px}
+.gh-card{padding:clamp(20px,2.6vw,38px);border-radius:26px}
+.gh-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:clamp(20px,3vw,44px);align-items:start}
+.gh-head h2 em{font-style:normal;background:linear-gradient(96deg,#f7f2e2,#a9e6c9 60%,#c9d7ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.gh-form{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.gh-field{
+  flex:1 1 260px;display:flex;align-items:center;gap:10px;padding:0 14px;height:50px;
+  border-radius:14px;border:1px solid var(--line);background:rgba(10,15,14,.55);
+  transition:border-color .25s var(--ease),box-shadow .25s var(--ease);
+}
+.gh-field:focus-within{border-color:rgba(139,211,180,.55);box-shadow:0 0 0 4px rgba(139,211,180,.10)}
+.gh-field input{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--ink);font:inherit;font-size:14px}
+.gh-field input::placeholder{color:var(--ink-3)}
+.gh-ic{display:grid;place-items:center;width:20px;height:20px;color:var(--mint)}
+.gh-ic svg{width:18px;height:18px}
+.gh-try{margin-top:14px}
+.gh-try .chip{font-size:11.5px;padding:5px 10px}
+.gh-status{margin-top:12px;min-height:16px;color:var(--ink-3)}
+.gh-status.err{color:#ff9d8a}
+.gh-out{min-height:290px;border-radius:20px;border:1px dashed var(--line);padding:18px;background:rgba(9,14,13,.42)}
+.gh-out.busy{opacity:.6}
+.gh-empty{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:26px 12px}
+.gh-empty-ic{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;border:1px solid var(--line);color:var(--mint);background:rgba(139,211,180,.08)}
+.gh-empty-ic svg{width:22px;height:22px}
+.gh-empty b{font-size:15px}
+.gh-empty span.tiny{line-height:1.6;max-width:38ch}
+.gh-repo{border:1px solid var(--line);border-radius:18px;padding:16px;background:linear-gradient(160deg,rgba(22,29,27,.7),rgba(12,17,16,.5))}
+.gh-repo-h{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.gh-repo-h .gh-ic{color:var(--mint)}
+.gh-repo-h b{font-size:14.5px;letter-spacing:-.01em}
+.gh-stars{margin-left:auto;display:flex;gap:10px;font-size:11.5px;color:var(--ink-3)}
+.gh-desc{font-size:12.5px;color:var(--ink-3);line-height:1.55;margin:2px 0 12px}
+.gh-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.gh-cell{border:1px solid var(--line);border-radius:11px;padding:8px 9px;background:rgba(255,255,255,.02)}
+.gh-cell b{display:block;font-size:15px;letter-spacing:-.02em}
+.gh-cell span{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.gh-bars{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.gh-bar{display:grid;grid-template-columns:88px 1fr 38px;align-items:center;gap:8px;font-size:11.5px;color:var(--ink-3)}
+.gh-bar i{height:5px;border-radius:4px;background:rgba(255,255,255,.07);overflow:hidden;display:block}
+.gh-bar i em{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#8bd3b4,#c9d7ff);width:0;transition:width .8s var(--ease)}
+.gh-risk{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.gh-risk span{display:flex;gap:7px;font-size:11.5px;line-height:1.5;color:var(--ink-2)}
+.gh-risk span:before{content:"";flex:0 0 auto;width:5px;height:5px;margin-top:6px;border-radius:50%;background:#e0b070}
+.gh-hours{display:flex;align-items:baseline;gap:8px;padding:10px 0;border-top:1px solid var(--line);margin-bottom:12px}
+.gh-hours b{font-size:22px;letter-spacing:-.03em}
+.gh-hours span{font-size:11.5px;color:var(--ink-3)}
+.gh-repo-cta{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:900px){
+  .gh-head{grid-template-columns:1fr}
+  .gh-out{min-height:0}
+  .gh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ---- phones: the photo becomes a band behind the copy, no squeezed columns ---- */
+@media (max-width:760px){
+  .hero{padding-top:4px;padding-bottom:34px}
+  .hero-stage{
+    grid-template-columns:1fr;min-height:0;border-radius:22px;
+    padding:20px 18px 26px;gap:0;
+  }
+  /* photo sits as a backdrop strip; the copy stays fully readable on top */
+  .hero-shot{border-radius:inherit}
+  .hero-shot-scrim{
+    background:
+      linear-gradient(180deg,rgba(6,10,9,.86) 0%,rgba(6,10,9,.5) 34%,rgba(5,9,8,.86) 78%,rgba(4,7,6,.95) 100%),
+      radial-gradient(120% 80% at 80% 20%,rgba(4,8,7,.1),rgba(4,8,7,.7));
+  }
+  .hero-shot-l{background-position:72% center}
+  .hero-copy h1{font-size:clamp(27px,8.6vw,40px)!important;line-height:1.07;margin:14px 0 12px;max-width:none}
+  .hero-copy .lede{font-size:14px;line-height:1.62;max-width:none}
+  .hero-facts{gap:18px;margin-top:22px}
+  .hero-facts b{font-size:19px}
+  .hero-facts span{font-size:10.5px}
+  .hero-hint{display:none}
+  .hero-scroll{display:none}
+  .hs-mobile{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  .gh-import{padding:44px 0 6px}
+  .gh-form{gap:8px}
+  .gh-field{flex:1 1 100%}
+  .gh-form .btn{width:100%;justify-content:center}
+  .gh-card{border-radius:20px}
+}
+
+/* ============================================================
+   HOME · TOOLS DESK — the pen stand, live on the landing page
+   ============================================================ */
+.tools-home{padding:54px 0 10px}
+.th-card{padding:22px 24px 20px;border-radius:26px}
+.th-top{display:flex;gap:22px;align-items:flex-start}
+.th-in{flex:1;min-width:0}
+.th-row{gap:8px;margin-top:8px}
+.th-row .input{flex:1;min-width:0}
+.th-row .btn{white-space:nowrap}
+.th-chips{gap:6px;margin-top:10px}
+.th-picks{display:grid;gap:8px;margin-top:14px}
+.th-picks .pick{
+  display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:12px;
+  border:1px solid rgba(139,211,180,.24);background:rgba(139,211,180,.055);
+}
+.th-picks .pick.empty{border-style:dashed;border-color:var(--line);background:rgba(255,255,255,.02)}
+.th-picks .pick-n{
+  width:22px;height:22px;flex:0 0 22px;border-radius:7px;display:grid;place-items:center;
+  font-size:11px;font-weight:700;background:rgba(139,211,180,.16);color:var(--mint);
+}
+.th-picks .pick-b{flex:1;min-width:0}
+.th-picks .pick-b em{display:block;font-style:normal;font-size:11.5px;color:var(--ink-3);margin-top:3px}
+.th-picks .pick-b u{text-decoration:none;color:var(--ink-2);border-bottom:1px dotted rgba(223,245,234,.35)}
+.th-tblwrap{margin-top:14px;border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+.th-tblwrap .tools-tbl{width:100%;border-collapse:collapse;font-size:12px;min-width:660px}
+.th-tblwrap th{
+  text-align:left;padding:9px 12px;font-size:10px;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--ink-3);background:rgba(12,18,17,.6);border-bottom:1px solid var(--line);white-space:nowrap;
+}
+.th-tblwrap td{padding:10px 12px;border-bottom:1px solid var(--line-soft);vertical-align:top;color:var(--ink-2)}
+.th-tblwrap tr:last-child td{border-bottom:0}
+.th-tblwrap tbody tr:hover td{background:rgba(255,255,255,.028)}
+.th-tblwrap td b{color:var(--ink);font-size:12.5px}
+.th-tblwrap td.num{white-space:nowrap;color:var(--ink)}
+.th-tblwrap .na{color:var(--ink-3);font-size:11px;border-bottom:1px dotted currentColor;cursor:help}
+.th-tblwrap .pill{
+  display:inline-block;margin:0 4px 4px 0;padding:2px 7px;border-radius:999px;font-size:10px;
+  background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--ink-2);
+}
+.th-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line-soft)}
+
+/* the pen stand itself (shared look with tools.html) */
+.pen-cup{position:relative;width:92px;height:100px;flex:0 0 92px}
+.pc-cup{
+  position:absolute;left:15px;bottom:0;width:62px;height:56px;border-radius:6px 6px 12px 12px;
+  background:linear-gradient(100deg,#2b3a36,#16211e 55%,#243330);
+  box-shadow:inset -6px 0 12px rgba(0,0,0,.5),0 10px 22px rgba(0,0,0,.45);
+}
+.pc-cup:after{
+  content:"";position:absolute;left:0;right:0;top:-5px;height:10px;border-radius:50%;
+  background:radial-gradient(ellipse at 50% 40%,#0d1513,#1d2a26 70%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+}
+.pc-pens{position:absolute;left:0;bottom:50px;width:92px;height:50px}
+.pc-pens i{
+  position:absolute;bottom:0;width:5px;border-radius:3px;transform-origin:bottom center;
+  background:linear-gradient(180deg,#8bd3b4,#3d6f5e);box-shadow:0 0 8px rgba(139,211,180,.28);
+}
+.pc-pens i:nth-child(1){left:23px;height:44px;transform:rotate(-13deg);background:linear-gradient(180deg,#dfe7e2,#7b8f88)}
+.pc-pens i:nth-child(2){left:33px;height:50px;transform:rotate(-5deg)}
+.pc-pens i:nth-child(3){left:43px;height:38px;transform:rotate(2deg);background:linear-gradient(180deg,#f0d9a8,#a8916a)}
+.pc-pens i:nth-child(4){left:53px;height:46px;transform:rotate(9deg);background:linear-gradient(180deg,#bcd6ff,#6b7fa8)}
+.pc-pens i:nth-child(5){left:61px;height:34px;transform:rotate(16deg)}
+.pc-label{
+  position:absolute;left:0;right:0;bottom:5px;text-align:center;font-size:9px;letter-spacing:.14em;
+  text-transform:uppercase;color:rgba(223,245,234,.55);
+}
+@media (max-width:760px){
+  .tools-home{padding:34px 0 6px}
+  .th-card{padding:16px 15px 15px;border-radius:20px}
+  .th-top{flex-direction:column;gap:8px}
+  .pen-cup{display:none}
+  .th-row{flex-direction:column}
+  .th-row .btn{width:100%;justify-content:center}
+  .th-foot .btn{width:100%;justify-content:center}
+  .th-foot{flex-direction:column;gap:10px}
+}
+
+/* ---- short laptop screens (1366×768 etc.): keep the whole hero above the fold ---- */
+@media (min-width:761px) and (max-height:820px){
+  .hero{padding-top:6px;padding-bottom:34px}
+  .hero-stage{min-height:0;padding-top:26px;padding-bottom:30px}
+  .hero-copy h1{font-size:clamp(38px,5.1vw,62px);margin:14px 0 12px}
+  .hero-copy .lede{font-size:14.5px;line-height:1.58}
+  .hero-facts{margin-top:20px;gap:26px}
+  .hero-facts b{font-size:20px}
+  .hero-free{display:none}
+  .hero-copy .btn-lg{padding-top:12px;padding-bottom:12px}
+}
+
+/* ---- mobile typography: consistent scale on every page header ---- */
+@media (max-width:760px){
+  .eyebrow{font-size:9.5px;letter-spacing:.16em}
+  h1{line-height:1.1}
+  .lede{line-height:1.62}
+  /* page intros: heading sits close to its lede, never floating */
+  .page-head h1,.p-head h1,.c-head h1{margin-top:8px;margin-bottom:0}
+}
+
+/* ============================================================
+   MOBILE HERO — one clean column, nothing cramped, nothing floating
+   over the photograph. Copy first, then the photo band, then the
+   stats as a tidy 3-up row, then real tap targets.
+   ============================================================ */
+@media (max-width:760px){
+  .hero{padding-bottom:34px}
+  .hero-stage{
+    grid-template-columns:1fr!important;
+    gap:14px!important;
+    min-height:0!important;
+    padding:18px 18px 20px!important;
+    border-radius:24px;
+  }
+  .hero-copy{order:1}
+  .hero-copy h1{font-size:clamp(30px,8.6vw,38px)!important;line-height:1.08!important;letter-spacing:-.03em;margin:12px 0 0}
+  .hero-copy .lede{margin-top:12px!important;font-size:14px;line-height:1.62}
+  .hero-copy .row.wrap .btn{width:100%;justify-content:center}
+  .hero-copy .row.wrap{gap:8px!important}
+  /* stats: three equal cells instead of a wrapping flex row */
+  .hero-facts{
+    display:grid!important;grid-template-columns:repeat(3,1fr);gap:10px;
+    margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.10);
+  }
+  .hero-facts div{gap:2px;min-width:0}
+  .hero-facts b{font-size:17px;line-height:1.15}
+  .hero-facts span{font-size:10px;line-height:1.3;letter-spacing:0}
+  .hs-mobile{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+  .hs-mobile .chip{justify-content:center;padding:9px 10px;font-size:11.5px}
+  .hero-free{margin-top:14px}
+  .hero-free .tiny{font-size:10.5px;line-height:1.4}
+  .hero-hint{display:none!important}
+  .hero-scroll{display:none!important}
+  /* the photograph becomes its own band under the copy (still inside the card) */
+  .hero-shot{position:relative!important;inset:auto!important;order:2;height:230px;border-radius:18px;overflow:hidden}
+  .hero-shot-scrim{background:linear-gradient(180deg,rgba(4,8,7,.55),rgba(4,8,7,.05) 40%,rgba(4,8,7,.55))!important}
+  .hotspots{order:2;margin:0!important;height:230px}
+  .hs-stage{height:230px!important}
+}
+
+/* ============================================================
+   NEVER LET A MISSING PHOTO LOOK LIKE A BROKEN PAGE.
+   The studio photograph is a luxury, not a requirement: if the
+   file is slow, blocked or absent, the hero paints a full studio
+   scene in pure CSS (lamp glow, window light, desk). Same layout,
+   same hotspots, zero blank boxes.
+   ============================================================ */
+.hero-shot{background:
+  radial-gradient(120% 90% at 82% 12%,rgba(255,226,170,.20),rgba(255,226,170,0) 55%),
+  radial-gradient(90% 70% at 18% 30%,rgba(120,200,190,.16),rgba(120,200,190,0) 60%),
+  linear-gradient(160deg,#14201d 0%,#101a18 45%,#0b1312 100%)}
+.hero-shot-l[data-imgfail="1"]{background-image:none!important}
+.hero-shot-l[data-imgfail="1"]::after{
+  content:"";position:absolute;inset:0;
+  background:
+    repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,rgba(255,255,255,0) 2px 26px),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.16) 0 1px,rgba(0,0,0,0) 1px 34px);
+  opacity:.5;
+}
+/* the desk surface + a warm lamp pool, drawn so the objects still read */
+.hero-stage::after{
+  content:"";position:absolute;inset:auto 0 0 0;height:38%;z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(60,44,28,0) 0%,rgba(66,48,30,.55) 38%,rgba(38,27,17,.85) 100%);
+  border-bottom-left-radius:inherit;border-bottom-right-radius:inherit;
+}
+
+/* ---- homepage tools table: cards on a phone, no horizontal scroll ---- */
+@media (max-width:760px){
+  .th-tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .th-tblwrap .tools-tbl{min-width:0;display:block;font-size:12.5px}
+  .th-tblwrap .tools-tbl thead{display:none}
+  .th-tblwrap .tools-tbl tbody,.th-tblwrap .tools-tbl tr,.th-tblwrap .tools-tbl td{display:block;width:auto}
+  .th-tblwrap .tools-tbl tr{border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.035);padding:4px 2px;margin-bottom:10px}
+  .th-tblwrap .tools-tbl td{border:0;padding:6px 14px;max-width:none!important;word-break:break-word}
+  .th-tblwrap .tools-tbl td:first-child{padding-top:12px}
+  .th-tblwrap .tools-tbl td:first-child b{font-size:14.5px}
+  .th-tblwrap .tools-tbl td:last-child{padding-bottom:12px}
+  .th-tblwrap .tools-tbl .pill{display:inline-block;margin:2px 2px 0 0}
+}
+
+/* ============================================================
+   The white Echo speaker only exists in the MORNING photograph.
+   In the other four scenes the agent hotspot moves onto the object
+   that is really there (pen cup, desk lamp, glowing dome lamp), so
+   we hide the fake speaker body instead of pasting it on a lamp.
+   The ring + "24 live" pill stay, so it still reads as tappable.
+   ============================================================ */
+body[data-scene="afternoon"] .al-dev,
+body[data-scene="thunderstorm"] .al-dev,
+body[data-scene="sunset"] .al-dev,
+body[data-scene="night"] .al-dev{display:none}
+body[data-scene="afternoon"] .al-ring,
+body[data-scene="thunderstorm"] .al-ring,
+body[data-scene="sunset"] .al-ring,
+body[data-scene="night"] .al-ring{
+  display:block;width:112%;height:104%;left:-6%;top:-2%;
+  border-radius:50%;border:1.5px dashed rgba(159,240,205,.55);
+  animation:pt-spin 26s linear infinite;
+}
+body[data-scene="afternoon"] .al-halo,
+body[data-scene="thunderstorm"] .al-halo,
+body[data-scene="sunset"] .al-halo,
+body[data-scene="night"] .al-halo{
+  background:radial-gradient(circle,rgba(159,240,205,.30),rgba(159,240,205,0) 70%);
+}
+/* sunset: keep the agent hotspot off the headline */
+body[data-scene="sunset"] .hs-alexa{left:34.6%;top:39%;width:7%;height:14%}
+
+/* ---- showcase intro: copy sits over the studio photo now, so give it a bed ---- */
+.showcase .sc-head{
+  position:relative;padding:18px 20px;border-radius:20px;margin-bottom:14px;
+  background:linear-gradient(102deg,rgba(7,12,11,.82),rgba(7,12,11,.52) 55%,rgba(7,12,11,.12));
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.06);
+}
+.showcase .sc-head h2{margin-top:10px;max-width:24ch}
+.showcase .sc-head .lede{margin-top:12px}
+@media (max-width:760px){ .showcase .sc-head{padding:15px 15px} }
+
+/* ============================================================
+   HOTSPOT CARDS — no more floating ghosts.
+
+   Before: every hotspot's card was a 250px absolute popover anchored
+   above its dot. On hover it flew over the headline and the sub-copy,
+   which read as "ghosts everywhere" on a 1366 screen.
+
+   Now: one docked card at the bottom-right of the photograph, OUTSIDE
+   the text column. Hover/focus on any hotspot fills that one card.
+   The in-place popovers are switched off, so nothing can overlap the
+   h1, the lede or the buttons.
+   ============================================================ */
+.hs-tip{
+  position:absolute;left:auto;right:0;bottom:0;top:auto;
+  width:min(310px,38%);
+  transform:translateY(6px);
+  z-index:9;
+}
+.hs-tip:after{display:none}          /* no arrow: it is docked, not a popover */
+.hs-alexa .hs-tip,.hs-screen .hs-tip,.hs-chai .hs-tip,.hs-plant .hs-tip{
+  bottom:0;top:auto;width:min(310px,38%);
+}
+
+/* ---------- the one docked card (single source of truth) ----------
+   Placement: bottom-right of the photo frame, BELOW the lead paragraph and
+   clear of both buttons. The old blocks below this file kept overwriting
+   `bottom` (4.4% -> 13.5% -> 11%) which is why the card ended up sitting on
+   the copy. There is now exactly one rule set. */
+.hs-dock{
+  position:absolute;right:2.6%;bottom:8.5%;
+  width:min(320px,30%);pointer-events:none;z-index:9;
+  display:flex;flex-direction:column;gap:8px;
+}
+.hs-dock .hs-tip{
+  position:relative;left:auto;right:auto;top:auto;bottom:auto;width:100%;
+  transform:none;opacity:1;visibility:visible;
+  background:linear-gradient(150deg,rgba(15,22,21,.94),rgba(9,14,13,.9));
+  border:1px solid rgba(178,226,204,.26);
+  box-shadow:0 20px 50px rgba(0,0,0,.5);
+}
+
+/* idle state: one calm line, solid border, never an empty hole */
+.hs-dock-idle{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 13px;border-radius:14px;
+  background:linear-gradient(150deg,rgba(15,22,21,.86),rgba(9,14,13,.8));
+  border:1px solid rgba(178,226,204,.18);
+  font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
+  color:rgba(233,240,236,.7);
+  backdrop-filter:blur(10px);
+}
+.hs-dock-idle i{width:5px;height:5px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px var(--mint);flex:0 0 5px}
+.hs-dock.has .hs-dock-idle{display:none}
+.hs-dock:not(.has) .hs-tip{display:none}
+
+/* text column always outranks the dock */
+.hero-copy{position:relative;z-index:12}
+
+/* the bottom strip: scroll cue left, one-line hint right — and the hint
+   disappears under 1180px so it can never run into the dock */
+.hotspots .hero-hint{display:none!important}   /* the dock is the legend now */
+@media (max-width:1180px){
+  .hs-dock{width:min(280px,29%);bottom:6%}
+}
+
+/* touch & narrow screens: no floating card at all — tapping an object still
+   navigates, and the hero already says what is tappable. */
+@media (max-width:900px){
+  .hs-dock{display:none}
+  .hero-copy{z-index:14}
+}
+
+/* ---------- GitHub: connect once, import forever ---------- */
+.gh-connect{margin-top:16px;padding-top:15px;border-top:1px solid rgba(255,255,255,.08)}
+.gh-connect-h{display:flex;gap:11px;align-items:flex-start;margin-bottom:11px}
+.gh-connect-h b{display:block;font-size:13px;letter-spacing:-.01em;margin-bottom:3px}
+.gh-connect-h .tiny{display:block;line-height:1.5;max-width:46ch}
+.gh-connect-ic{width:26px;height:26px;flex:0 0 26px;display:grid;place-items:center;border-radius:9px;
+  background:rgba(159,240,205,.12);border:1px solid rgba(159,240,205,.24);color:var(--mint)}
+.gh-connect-ic svg{width:14px;height:14px}
+.gh-watches{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.gh-watch-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+.gh-watch-repo{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;min-width:0}
+.gh-watch-repo svg{width:13px;height:13px;color:var(--ink-3);flex:0 0 13px}
+.gh-watch-repo b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gh-watch-meta{font-size:10.5px;letter-spacing:.03em;color:var(--ink-3);text-transform:uppercase;flex:1 1 auto;min-width:0}
+.gh-watch-row .chip{margin-left:auto}
+
+/* ============================================================
+   HERO — FINAL TYPE & SPACING PASS
+   One block, loaded last, so nothing above can fight it.
+
+   What was wrong:
+   · the copy was a stack of small floating blocks (two chips, three
+     stat blocks, an avatar row) — six different left edges, six
+     different type sizes, no rhythm;
+   · the h1 was allowed 15ch, so the gradient line broke into two
+     and the headline became a four-line wall;
+   · the lede sat at 15px with 44ch inside a 590px column, which
+     read as a paragraph dump, and its ink-3 grey vanished into the
+     photograph on a 1366 screen.
+
+   What it is now: kicker → 3-line headline → 2-part lede →
+   buttons → one trust line. Same left edge, four deliberate
+   sizes, generous vertical rhythm.
+   ============================================================ */
+.hero-copy{width:100%;max-width:620px;display:flex;flex-direction:column;align-items:flex-start}
+.hero-copy > *{margin:0}
+
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:9px;
+  font-size:10.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  color:rgba(214,240,228,.82);
+  padding:6px 12px 6px 10px;border-radius:999px;
+  border:1px solid rgba(159,240,205,.22);background:rgba(12,20,18,.5);
+  backdrop-filter:blur(8px);
+}
+.hero-kicker i{width:5px;height:5px;border-radius:50%;background:var(--mint);
+  box-shadow:0 0 9px rgba(139,211,180,.9);flex:0 0 5px}
+
+.hero-copy h1{
+  margin:20px 0 0;max-width:20ch;
+  font-size:clamp(38px,4.35vw,60px);
+  line-height:1.02;letter-spacing:-.045em;font-weight:650;
+  text-shadow:0 3px 34px rgba(3,8,7,.72);
+}
+.hero-copy h1 em{font-weight:650}
+
+.hero-copy .lede{
+  margin:20px 0 0;max-width:47ch;
+  font-size:15px;line-height:1.62;letter-spacing:-.006em;
+  color:rgba(242,244,242,.84);
+  text-shadow:0 1px 16px rgba(3,8,7,.85);
+}
+.hero-copy .lede b{color:#fff;font-weight:600}
+
+.hero-copy > .row.wrap{margin-top:26px;gap:10px!important}
+.hero-copy .btn-lg{height:46px;padding:0 20px;font-size:13.5px}
+
+.hero-trust{
+  margin-top:24px;display:flex;align-items:center;gap:11px;
+  font-size:11.5px;line-height:1.55;letter-spacing:-.002em;
+  color:rgba(242,244,242,.6);max-width:44ch;
+}
+.hero-trust b{color:rgba(242,244,242,.9);font-weight:600}
+.hero-trust .avs{flex:0 0 auto}
+
+/* the hint line under the photo is gone (the dock speaks for itself) */
+.hotspots .hero-hint{display:none!important}
+
+@media (max-width:1180px){
+  .hero-copy h1{font-size:clamp(34px,4.6vw,50px)}
+}
+@media (max-width:900px){
+  .hero-copy{max-width:none}
+  .hero-copy h1{font-size:clamp(31px,7.6vw,40px);line-height:1.06;letter-spacing:-.038em;max-width:none}
+  .hero-copy .lede{font-size:14px;margin-top:16px;max-width:none}
+  .hero-copy > .row.wrap{margin-top:20px}
+  .hero-trust{margin-top:18px}
+}
