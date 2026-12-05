@@ -109,7 +109,7 @@
       '<div class="field"><label>Full name</label><input class="input" id="pName" value="' + BR.esc(u.name) + '" maxlength="60"></div>' +
       '<div class="field"><label>What you do</label><select class="input" id="pCraft">' +
       CRAFTS.map((c) => '<option ' + (c === u.craft ? "selected" : "") + ">" + BR.esc(c) + "</option>").join("") + "</select></div>" +
-      '<div class="field"><label>' + (isEmail ? "Email (verified)" : "Mobile (verified)") + "</label>" +
+      '<div class="field"><label>' + (isEmail ? (u.has_password ? "Email (password sign-in)" : "Email (verified)") : (u.has_password ? "Mobile (password sign-in)" : "Mobile (verified)")) + "</label>" +
       '<input class="input" value="' + BR.esc(channel) + '" disabled>' +
       '<span class="tiny muted">Identity changes need a fresh code — <a class="link-quiet" href="auth.html?mode=signin">sign in with the new address</a>, or change the password in the Security card below.</span></div>' +
       "</div></div>" +
@@ -128,7 +128,7 @@
       '<div id="payList"><p class="tiny muted">Reading your payment history…</p></div>' +
       '<div class="hr" style="margin:16px 0"></div>' +
       '<div class="row between"><span class="eyebrow">Session</span><span class="chip tiny mint"><span class="dot"></span>Active on this device</span></div>' +
-      '<p class="tiny muted" style="margin-top:8px">Signed in with ' + (isEmail ? "email" : "mobile") + " OTP. Tokens are stored on this device only — signing out revokes this session server-side.</p>" +
+      '<p class="tiny muted" style="margin-top:8px">Signed in with ' + (u.has_password ? "email + password" : (isEmail ? "email" : "mobile") + " OTP") + ". Tokens are stored on this device only — signing out revokes this session server-side.</p>" +
       "</div></section>" +
 
       /* recent projects */
