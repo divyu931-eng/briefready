@@ -526,10 +526,38 @@ function makePool() {
   try { pg.types.setTypeParser(20, (v) => (v === null ? null : Number(v))); } catch (e) {}
 
   const hosted = /sslmode=require/.test(url) || /neon\.tech|supabase\.co|render\.com|vercel-storage|prisma\.io/.test(url);
+
+  /* Neon/Supabase append extra QUERY parameters (?sslmode=require&channel_binding=require).
+     Stripping one of them with a regex left the others glued to the database name,
+     so Postgres looked for a database literally called
+     "neondb&channel_binding=require". The URL is now split properly: the query is
+     read for the settings the driver needs, then removed from the connection
+     string, so the path (database name) stays exactly as Neon gave it. */
+  let connectionString = url;
+  let sslRequire = hosted;
+  let appName = "briefready";
+  try {
+    const u = new URL(url);
+    for (const [k, v] of u.searchParams.entries()) {
+      if (k === "sslmode") {
+        const val = String(v).toLowerCase();
+        sslRequire = val !== "disable" && val !== "allow";
+      } else if (k === "channel_binding" || k === "application_name" || k === "connect_timeout" || k === "pgbouncer") {
+        if (k === "application_name") appName = v;
+      }
+    }
+    u.search = "";                       /* the driver gets a clean URL */
+    connectionString = u.toString();
+  } catch (e) {
+    /* not a parseable URL — hand it over untouched rather than guessing */
+    connectionString = url;
+  }
+
   const cfg = {
-    connectionString: url.replace(/[?&]sslmode=[^&]+/, ""),
-    ssl: hosted ? { rejectUnauthorized: false } : false,
+    connectionString,
+    ssl: sslRequire ? { rejectUnauthorized: false } : false,
     connectionTimeoutMillis: 10000,
+    application_name: appName,
   };
   /* WORKERS=1 is set by worker.js / platform.handleFetch */
   if (process.env.WORKERS === "1") return makeWorkerPool(pg, cfg);
