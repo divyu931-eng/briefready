@@ -1,0 +1,81 @@
+# ============================================================
+# BriefReady — Render blueprint: BOTH backends, deployed together
+#
+#   briefready-web  (Node)      the full product: pages, UPI checkout,
+#                               leaderboard, dashboard, community  ← use this URL
+#   briefready-api  (Python)    the team's FastAPI contract API
+#                               (/health, /api/analyze, /api/parse-whatsapp,
+#                                /api/triage, /api/recommend-tools)
+#
+# Deploy: Render → New → Blueprint → pick this repo.
+# Then paste GEMINI_API_KEY once for each service (sync: false = dashboard only,
+# never in git).
+# ============================================================
+services:
+  # ---------- 1 · the Node app (full product) ----------
+  - type: web
+    name: briefready-web
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server/index.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HOST
+        value: "0.0.0.0"
+      # honest default for production: no sample rows, empty boards
+      - key: SEED_DEMO_DATA
+        value: "0"
+      - key: UPI_ID
+        value: "8937096797@fam"
+      - key: UPI_PAYEE_NAME
+        value: "BriefReady"
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: OTP_SALT
+        sync: false
+      # ---------- where accounts live (passwords are hashed, but the file
+      # still must survive a redeploy) ----------
+      - key: DATA_DIR
+        value: /var/data
+      - key: DATA_DIR_DURABLE
+        value: "1"
+    # Free plan has NO disk: data/ sits on the container and a redeploy or a
+    # 15-minute idle spin-down can wipe it. Attach a disk (paid) before real
+    # users sign up — see DEPLOY-KAISE-KARNA-HAI.md, step "passwords kahan save
+    # hote hain".
+
+  # ---------- 2 · the team's Python API ----------
+  - type: web
+    name: briefready-api
+    runtime: python
+    plan: free
+    rootDir: team
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.6"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: "gemini-2.5-flash,gemini-2.0-flash,gemini-1.5-flash"
+      - key: BRIEFREADY_USE_MOCK
+        value: "0"
+      - key: ALLOWED_ORIGINS
+        value: "*"

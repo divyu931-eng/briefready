@@ -1,0 +1,26 @@
+# ============================================================
+# CLOUDFLARE WORKER — deploy the whole BriefReady app (pages + API)
+#
+#   npm run build:assets        # embed pages/assets into server/assets.generated.js
+#   npx wrangler secret put DATABASE_URL    # postgres://… (Neon / Supabase)
+#   npx wrangler deploy
+#
+# Workers have no disk, so DATABASE_URL is required here. For the free plan
+# build the smaller bundle first:  SKIP_ENV_ART=1 npm run build:assets
+# ============================================================
+name = "briefready"
+main = "worker.js"
+compatibility_date = "2026-09-01"
+# 2026-08-04+ turns Node compatibility on by itself; the flag stays for clarity
+compatibility_flags = ["nodejs_compat"]
+
+[observability]
+enabled = true
+
+[vars]
+SEED_DEMO_DATA = "0"
+ALLOW_ORIGIN = "*"
+NODE_ENV = "production"
+
+# Free plan caps a Worker bundle at 3 MB gzipped; the code + pages fit, the
+# optional environment artwork does not — leave it out with SKIP_ENV_ART=1.

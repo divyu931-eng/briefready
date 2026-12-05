@@ -1,0 +1,23 @@
+{
+  "name": "briefready",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turn messy client chats into grounded, profitable briefs.",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "single": "node briefready.js",
+    "keys": "node briefready.js --keys",
+    "build": "node scripts/build-assets.js && node scripts/build-public.js",
+    "build:vercel": "node scripts/build-assets.js && node scripts/build-public.js",
+    "build:cf": "SKIP_ENV_ART=1 node scripts/build-assets.js",
+    "deploy:cf": "npm run build:cf && npx wrangler deploy",
+    "migrate": "node scripts/migrate.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "pg": "^8.23.1"
+  }
+}

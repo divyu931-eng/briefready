@@ -1,0 +1,255 @@
+BRIEFREADY — CHANGES IN THIS BUILD
+==================================
+
+PASSWORDS — email + password signup, stored only as a salted hash
+  · Registration is now email + password (phone/OTP still available as a
+    fallback). POST /api/auth/register saves the account and returns 201;
+    a second signup on the same email gets 409.
+  · The password is NEVER written in plain text. It is hashed with scrypt
+    (N=16384, r=8, p=1, 64-byte key) against a fresh 32-byte random salt per
+    account. The dataset keeps exactly four fields per user:
+    password_hash (128 hex), password_algo ("scrypt"), password_salt (64 hex),
+    password_at. No plain password column exists anywhere.
+  · Sign-in: POST /api/auth/login compares with crypto.timingSafeEqual, so a
+    wrong password and an unknown email return the same 401 text and take the
+    same time. 8 failures per email within 15 minutes → 429 lockout.
+  · Change password: POST /api/auth/password — asks for the current password
+    if one is already set. There is a new "Security · change your password"
+    card on account.html.
+  · GET /api/auth/password-rules lists the live rules (8+ chars, one letter,
+    one number, no leading/trailing spaces, common passwords rejected).
+  · API responses expose has_password and password_algo only — never the
+    hash, the salt or the scrypt parameters.
+
+VERCEL / CLOUDFLARE — the same app, published serverless
+  · New: vercel.json + api/index.js (one Node function) and worker.js +
+    wrangler.toml (Cloudflare Worker). Both call server/platform.js, which is
+    the only platform-specific file — every route, the password hashing and
+    the Postgres driver are shared.
+  · New: DATABASE_URL. Empty → local file (laptop). Set → hosted Postgres
+    (Neon / Supabase / Vercel Postgres), so accounts and password hashes
+    survive redeploys. Tables are created on the first request;
+    `node scripts/migrate.js` does it up front and prints what exists.
+  · New: server/db.postgres.js — same method names as the file store, all
+    async, already wired into server/db.js (which picks the driver).
+  · New: scripts/build-assets.js embeds pages/assets for serverless bundles;
+    scripts/build-public.js builds the only folder Vercel serves statically,
+    so /server/*.js and .env are never downloadable.
+  · Workers note: a module-level connection pool hangs on the second request
+    in Workers, so Workers mode opens one client per request and closes it.
+    Vercel and the laptop build keep a normal pool. Tested: 10 sequential +
+    10 parallel requests, all 200.
+  · GitHub's 15-minute auto-import timer cannot run on a serverless host —
+    manual sync and the signed webhook still work. Guide:
+    VERCEL-CLOUDFLARE-PE-DEPLOY.md
+
+DASHBOARD — projects divided, deadline reminders, a real leaderboard
+  · Every board card opens a project sheet with a new "Divide this project"
+    action → GET /api/projects/:id/split. It shows the deliverable lines that
+    were saved with the audit, each line's client price (or "not quoted"),
+    the source quote, counts for confirmed / unclear / missing / questions and
+    the money block. Projects without a saved audit say so instead of showing
+    invented rows.
+  · Deadline reminders are real rows on the server: GET /api/reminders
+    creates at most one reminder per (project, due date, rule) for overdue /
+    due tomorrow / due within 3 days / no date at all, and the nav now has a
+    bell with an unread count, a dismissible panel and a reminders strip on
+    the dashboard. A sample project never nags. A dismissed reminder that is
+    still true comes back once and says "raised 2×".
+  · OS notifications are used ONLY if the browser permission was already
+    granted — the page never asks for it silently, and the panel shows which
+    channels (in-app / email / WhatsApp) are actually configured instead of
+    claiming a message went out.
+  · Leaderboard: GET /api/leaderboard computes rank from data that already
+    exists — XP, delivered projects, net margin, community votes. The rule is
+    printed on the card. An account only ranks once it has real (non-sample)
+    work, XP or a post; everyone else is counted as "not ranked yet" instead
+    of being padded onto the board with fake rows.
+
+FIXED — the JSON data driver was silently dropping every audit
+  · projectOut() only read brief_json / audit_json (the sqlite column names),
+    so on the JSON store a saved project came back with audit: null and
+    "divide this project" had nothing to divide. It now reads either shape.
+
+HONEST DEMO DATA — what is fake, and the one switch that removes it
+  · The 4 projects a new account used to receive out of nowhere are now
+    labelled "sample" on every card, with a strip on the dashboard that says
+    where they came from and a "Remove samples" button
+    (DELETE /api/projects/samples). Real rows are never touched.
+  · The 6 community threads that ship as examples now carry a "starter" chip,
+    and the header counts are real server counts instead of the invented
+    "19.2k members · 612 threads this week · 38 countries".
+  · The hero's "2,400+ freelancers protecting their scope this week" was a
+    made-up number. It now makes the product promise instead of inventing
+    users.
+  · ONE SWITCH FOR DEPLOY:  SEED_DEMO_DATA=0
+    With it, a new account starts with a genuinely empty board and the
+    community starts with no threads at all. Set 0 in production, leave it
+    unset for a demo/portfolio build. (.env.example documents it.)
+
+NEW — the Next.js frontend is real, and it is wired to the FastAPI backend
+  · frontend/ ships inside this zip (App Router + TypeScript + Tailwind).
+    Screens: / (intake), /review (split workspace), /board (triage).
+    npm install && npm run dev, or deploy to Vercel with Root Directory
+    "frontend" and NEXT_PUBLIC_API_URL=https://briefready-fwkr.onrender.com
+  · lib/types.ts mirrors schemas.py v1.0 exactly; lib/api.ts is the only
+    file that talks to the backend (health, analyze, parse-whatsapp,
+    triage, recommend-tools), with honest 502 / 422 / cold-start messages.
+  · Intake → dropzone .txt → POST /api/parse-whatsapp → cleaned text →
+    POST /api/analyze. Empty, too-short, wrong file type, oversize and
+    loading states are all handled in the screen, not in a toast.
+  · Review → pinned conversation on the left; clicking a confirmed or
+    unclear item highlights the exact source line. Right side: editable
+    brief that keeps "To be confirmed", confirmed quotes, unclear terms
+    with probable intent + scope risk, missing topics, risk-ranked client
+    questions with one-click copy, a deliverables table with client price /
+    direct cost / hours and a live margin, and the tool advisor (max 3).
+  · No invented money: a null client_price stays blank, the row says
+    "client never priced it", and unpriced deliverables are counted instead
+    of being added to the quote as a guess.
+  · Triage board keeps projects in LocalStorage with per-project delete and
+    "Clear board", posts them to /api/triage, and shows priority rank,
+    clarity %, quote / cost / margin totals and collision warnings.
+
+FIXED — the hero no longer has "hover text" floating over the copy
+  · Everything that appeared on hover now lands in ONE docked card in the
+    bottom-right of the photograph: a numbered kicker ("01 · the speaker"),
+    a title, one line and the action. Nothing opens above an object any
+    more, so no card can ever sit on the headline or the lede.
+  · The docked card is positioned against the hero frame, not the
+    photographic cover box — on 1366×768 it used to drift below the photo.
+  · The redundant "LISTENING" badge under the speaker is gone (the card
+    already says "Talk to Alexa"), and the duplicate hint line at the
+    bottom of the photo is gone too, replaced by the idle dock line
+    "4 objects · hover to explore".
+
+FIXED — the single-file build was crashing on startup
+  · briefready.js (the optional one-file version) threw
+    "TypeError: __mods[name] is not a function" because server/lib/github_watch.js
+    was never added to the bundle's module list after the GitHub work landed.
+    Added to build_dist.py; the single-file app now boots and serves.
+  · The rupee sign (₹) was outside both Inter subsets' unicode-range, so every
+    ₹ amount quietly rendered in a different font. Added U+20B9 to the ranges.
+
+FIXED — typography
+  · Inter is now SELF-HOSTED (assets/fonts/inter-latin.woff2 + latin-ext).
+    The CSS asked for "Inter" but nothing shipped the file, so any machine
+    without it fell back to Segoe UI / DejaVu — different widths, different
+    digit shapes, reflowed headlines. Same font everywhere now, no CDN.
+  · Hero type rebuilt as one rhythm instead of six floating blocks:
+    kicker → 3-line headline → lede → buttons → single trust line.
+    Two chip-pills, three stat blocks and a separate avatar row used to
+    create six different left edges; they are now one line.
+  · The "↓" glyph in the scroll cue is drawn with borders, so it no longer
+    depends on an emoji/math font being installed.
+
+
+FIXED — the audit contract now actually runs in the product
+  · The Studio (/api/pipeline/run) used to read an older, happy-path audit
+    while /api/qa/selftest graded the locked contract. Tests passed, the page
+    did not. There is now ONE audit path: P.auditContract → P.toStudioAudit,
+    so the screen shows exactly what the tests prove.
+  · Prompt rules 11–15 (later additions are not confirmed scope, relative
+    deadlines are missing, unsupplied content is missing, deliverables are
+    original scope only, one-line add-ons ARE confirmed) now exist in
+    server/lib/ai_prompts.js AND are enforced by the offline rule engine.
+  · Missing items were all collapsing to topic "other" (a topic sniffed off
+    "[object Object]"), so "Friday" never surfaced as a deadline. Fixed.
+  · "Client:" / "Freelancer:" labels are now parsed as speakers. Quotes stay
+    verbatim, and later client asks are correctly treated as additions.
+  · Vague terms: every distinct term the client used is flagged
+    (modern / attractive / premium / quickly), not just one per word family.
+  · No more invented "open wording" placeholder — an empty unclear list is a
+    valid, honest answer.
+  · Cost-on-Add Guard: later additions appear in the pricing table as
+    "added later — price it" rows at fee 0, so net margin can never look
+    healthy because of work nobody quoted.
+  · Model routing: retired model names fall back (gemini-2.0-flash /
+    1.5-flash) and each configured provider gets a turn; if everything fails
+    the engine says "rules" instead of pretending a model answered.
+
+FIXED — QA desk
+  · /api/qa/selftest now returns contract_failures, case_failures and review
+    lines separately (a JS port of test_analyze-2.py's case_checks()).
+  · qa.html shows the human-review notes and a pass/fail border per case.
+  · Result on this build: 5/5 cases pass, 0 failures.
+
+FIXED — homepage
+  · Scrolling works: body/html use overflow-x:clip, so the page is no longer
+    its own scroll container (that bug froze every reveal at opacity 0).
+  · The page has a real background stack below the hero (photo + scrim +
+    grain), so it never goes flat and black.
+  · Hero hotspots are measured per photograph (morning, afternoon,
+    thunderstorm, sunset, night) — the monitor, chai cup, Alexas and plant
+    move with the picture instead of staying at default positions.
+  · The white speaker only exists in the morning photo; in the other four
+    scenes the agent hotspot sits on the object that is really there (pen cup,
+    desk lamp, glowing dome lamp) and the fake speaker body is hidden.
+
+FIXED — the "ghosts" on the homepage hero
+  · Each hotspot used to carry its own 250px popover anchored above the dot.
+    Hovering flew it straight over the headline and the lede. There is now ONE
+    docked card inside the photo (bottom-right, outside the text column); any
+    hotspot fills it. Nothing can overlap the h1 any more.
+  · On touch / narrow screens the dock is hidden and the hero's
+    "Tap the speaker · the monitor · the chai cup · the plant" line does the job.
+
+NEW — connect a GitHub repo once, it imports itself
+  · POST /api/github/watch saves the repo to your account and imports the
+    current head commit as a draft brief straight away.
+  · A scheduler checks every watched repo every GITHUB_WATCH_MINUTES (15 by
+    default) and turns a NEW commit / release into a new draft brief.
+  · POST /api/github/webhook imports instantly on a GitHub push (set
+    GITHUB_WEBHOOK_SECRET to enforce the signature).
+  · POST /api/github/sync = "check now". GET/DELETE /api/github/watches = list.
+  · Nothing is invented: an auto-imported brief keeps scope, deadline and
+    budget at "To be confirmed" — a repo shows what exists, not what the
+    client wants next.
+  · Homepage section now has "Connect this repo" / "Check now" + the list of
+    connected repos, with sign-in handled inline.
+
+NEW — one notification rule, two channels
+  · Email sign-up → the 4-digit code goes to that email (Resend / Brevo / SMTP).
+  · Mobile sign-up → the code goes on WHATSAPP first (Meta Cloud API or Twilio
+    WhatsApp), SMS (MSG91 / Twilio) as the fallback.
+  · With no provider configured the app says "demo" and shows the code on
+    screen instead of pretending it sent something.
+  · Account page lists the live route per channel; the sign-in screen names the
+    channel the code actually used.
+  · New .env keys: WHATSAPP_TOKEN, WHATSAPP_PHONE_ID, TWILIO_WHATSAPP_FROM,
+    GITHUB_WATCH_MINUTES, GITHUB_WEBHOOK_SECRET.
+
+INTEGRATED — the team's Python backend (main.py), endpoint for endpoint
+  Both backends now expose the same API, so the Next.js frontend works
+  against either one:
+    GET  /health                → {status, mock_mode, build, contract, db}
+    POST /api/analyze           → locked contract v1.0 (schemas.py)
+    POST /api/parse-whatsapp    → {speakers, message_count, turns, cleaned_text}
+    POST /api/triage            → deterministic priority + margin + collisions
+    POST /api/recommend-tools   → top 3 tools, null price stays null
+  · /api/parse-whatsapp handles Android AND iOS export formats, drops system
+    lines and <Media omitted>, groups consecutive turns. The Studio now detects
+    a timestamped export and runs it through this parser before auditing, so
+    the 3-message WhatsApp log becomes 3 clean turns instead of one blob.
+  · /api/triage is the same arithmetic main.py defines: hours x difficulty
+    weight / max(days,1), clarity %, net margin, unpriced count, and the
+    "two heavy projects within 3 days" collision rule. It accepts a posted
+    payload OR scores the signed-in board. The Studio's Triage tab shows this
+    ranking live, with collision chips.
+  · /api/recommend-tools and /api/tools/advise share one advisor function, so
+    they can never disagree.
+  · team/ ships the whole Python backend (main.py, schemas.py, prompt-2.py,
+    analyze-2.py, test_analyze-2.py, test_chats.json, tools_catalog.json,
+    qa_checklist.md, mock_response.json, requirements.txt) with a README that
+    explains how to run it with uvicorn and how to rename the -2 files.
+  · Fixed on the way: a missing-date brief used to score 0 risk silently; dates
+    like "12 Dec" are now resolved to ISO, undated projects show "—" instead of
+    a fake 0, and saved board rows without an audit blob use their own hours/fee
+    instead of scoring zero.
+
+HOW TO VERIFY IN 20 SECONDS
+  START-BRIEFREADY.bat  →  open http://localhost:8080
+  · footer shows: build TREE <date> / <hash>  (matches BUILD.txt)
+  · /qa page: "5/5 pass · schema 1.0"
+  · /studio → paste the scope-creep chat → login/payment/dashboard land in
+    UNCLEAR, never in Confirmed, and the guard rows show fee 0.

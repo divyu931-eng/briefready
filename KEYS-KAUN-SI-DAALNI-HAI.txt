@@ -1,0 +1,195 @@
+# Keys — kitni daalni hain, aur daalne se kya hota hai
+
+Short answer, teen lines me:
+
+1. **Email OTP ke liye sirf EK key kaafi hai** — `RESEND_API_KEY` (sabse aasan).
+2. **Saari keys daalna safe hai.** Ab code har channel pe sab configured providers
+   ko order me try karta hai aur **pehla jo accept kare, wahi use hota hai**. Ek
+   galat key baaki ko block nahi karti.
+3. **Aur haan — key galat ho ya credit khatam ho jaye, doosri chalti hai.** Code
+   us provider ko 10 minute ke liye "cool-down" pe bhej deta hai, agla provider
+   (aur AI me sab fail hon to rule engine) sambhal leta hai. Bad me key theek
+   kar do — cool-down khatam hote hi apne aap wapas try hoti hai.
+
+Ye file `.env` ke saath hi padhna. Sab kuch `.env` me jaata hai, kisi code file
+me nahi, aur restart ke baad sab pages khud utha lete hain.
+
+---
+
+## 1. Minimum jo chahiye (live product ke liye)
+
+| Kaam | Keys | Kahan se |
+|---|---|---|
+| **Email OTP** (email sign-up) | `RESEND_API_KEY` + `MAIL_FROM` | resend.com → API Keys (free: 3,000/month) |
+| **WhatsApp OTP** (mobile sign-up) | `TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN` + `TWILIO_WHATSAPP_FROM` | twilio.com → WhatsApp sandbox |
+| **AI prose** (optional) | `GEMINI_API_KEY` | aistudio.google.com (free tier) |
+| **GitHub import speed** (optional) | `GITHUB_TOKEN` | github.com → Settings → Developer settings → Tokens |
+| **Payment confirm** | `ADMIN_TOKEN` (khud banao) | koi lamba random string |
+
+**Bas itna hi.** Isse zyada kuch zaroori nahi.
+
+---
+
+## 2. Poora system — kaun si key kis kaam ki
+
+### Email (OTP email pe bhejne ke liye) — koi EK, ya teeno
+
+| Key | Provider | Free tier | Note |
+|---|---|---|---|
+| `RESEND_API_KEY` | Resend | 3,000/month | **Recommended.** Setup 2 minute |
+| `BREVO_API_KEY` | Brevo | 300/day | Backup ke liye achha |
+| `SMTP_URL` | koi bhi SMTP | depends | Gmail app-password bhi chalega: `smtps://you@gmail.com:app-pass@smtp.gmail.com:465` |
+
+`MAIL_FROM` sabke saath chahiye — jaise `BriefReady <onboarding@resend.dev>`.
+Resend pe **domain verify na karo** to `onboarding@resend.dev` se hi bhejna padega
+(aur sirf apne account ke email pe deliver hoga).
+
+**Try order:** Resend → Brevo → SMTP. Pehla jo kaam kare, wahi use hota hai.
+
+### WhatsApp (mobile sign-up) — koi EK
+
+| Keys | Provider |
+|---|---|
+| `WHATSAPP_TOKEN` + `WHATSAPP_PHONE_ID` | Meta WhatsApp Cloud API (1,000 conversations/month free) |
+| `TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN` + `TWILIO_WHATSAPP_FROM` | Twilio WhatsApp |
+
+**Try order:** Meta → Twilio. Fail ho to SMS fallback.
+
+### SMS (sirf fallback) — koi EK, optional
+
+| Keys | Provider |
+|---|---|
+| `MSG91_AUTH_KEY` + `MSG91_SENDER` + `MSG91_TEMPLATE_ID` | MSG91 (India, sabse sasta — DLT template chahiye) |
+| `TWILIO_ACCOUNT_SID` + `TWILIO_AUTH_TOKEN` + `TWILIO_FROM` | Twilio |
+
+Twilio SMS aur Twilio WhatsApp **ek hi account** se chalte hain, to ek baar
+credentials daal do, dono jagah use ho jayenge.
+
+### AI models — optional, koi EK bhi kaafi
+
+| Key | Model | Kahan use hota hai |
+|---|---|---|
+| `GEMINI_API_KEY` | gemini-2.5-flash | audit (pehli choice), agent |
+| `OPENAI_API_KEY` | gpt-4o-mini | audit fallback, agent |
+| `GROQ_API_KEY` | llama-3.3-70b | agent ki fastest reply |
+
+**Try order:** audit → Gemini → OpenAI → Groq · agent → Groq → OpenAI → Gemini.
+Teeno daal do to koi dikkat nahi — koi ek fail ho to agla answer de dega. Koi
+bhi na ho to **rule engine** answer karta hai aur app khud bolta hai
+("rule engine — no API key").
+
+### Baaki
+
+| Key | Kaam |
+|---|---|
+| `GITHUB_TOKEN` | repo import ki rate limit 60/hr → 5,000/hr |
+| `GITHUB_WATCH_MINUTES` | auto-import interval (default 15) |
+| `GITHUB_WEBHOOK_SECRET` | webhook se instant import |
+| `UPI_ID` | `8937096797@fam` — jahan paisa jaata hai |
+| `UPI_PAYEE_NAME` | UPI app me dikhne wala naam |
+| `ADMIN_TOKEN` | kaun payment confirm kar sakta hai (khud ka random string) |
+| `DEV_OTP_CODE` | staging ke liye fixed 4-digit code — **production me khaali chhodo** |
+| `SEED_DEMO_DATA` | `1` = sample data, `0` = clean install (production) |
+| `OTP_SALT` | OTP hash ka salt — ek baar lamba random daal do |
+
+---
+
+## 3. "Sab bhar dun to?" — do minute me khud check kar lo
+
+`.env` bhar ke restart karo, phir account page kholo (**My account → API keys**).
+Wahan dikhega:
+
+- har provider ke saamne ✓ ya "empty"
+- ek line: `Email OTP is live — Resend, Brevo configured. They are tried in order…`
+- ek line: `audit tries: gemini → openai → groq · agent tries: groq → openai → gemini`
+- **Delivered how?** rows: Email OTP / Phone → WhatsApp / SMS fallback — har ek
+  ke saamne kaun ready hai, kaun "needs RESEND_API_KEY" bata raha hai
+
+Ya terminal se:
+
+```bash
+curl localhost:8080/api/auth/channels   # email / whatsapp / sms ka asli status
+curl localhost:8080/api/ai/status       # models + try order
+```
+
+---
+
+## 3b. Ek key fail ho jaye to kya hota hai (exactly)
+
+**Email / WhatsApp / SMS me:** provider 401/403/429 deta hai to code log likhta
+hai aur **turant agla provider try karta hai**. Test kiya gaya: Resend ki key
+galat + Brevo ki sahi → mail Brevo se chala gaya. Dono galat → jhooth nahi bolta,
+`delivery: "failed"` return karta hai aur UI bata deta hai.
+
+**AI (audit + agent) me:** gemini → openai → groq me se jo kaam kare, uska jawab
+aata hai. Auth/quota wali galti (401, 402, 403, 429, "API key not valid",
+"quota exceeded", "insufficient credit") pe wo provider **10 minute cool-down**
+pe chala jata hai, taaki har request pe dobara fail ho ke sab slow na kare.
+Cool-down khatam hone pe apne aap retry hota hai.
+
+**Sab fail ho jayein to:** audit rule engine se chalta hai — brief phir bhi banta
+hai, bas wording simpler hoti hai. Response me saaf likha aata hai:
+
+```json
+"meta": { "engine": "openai", "mock": false, "fallback_warnings": ["gemini: HTTP 400 · API key not valid"] }
+```
+
+Aur account page pe (`API keys`) cooling row dikhti hai — kaun girawat me hai,
+kitne second bache, aur provider ka asli message:
+
+```
+gemini cooling | 588s left · HTTP 400 | API key not valid. Please pass a valid API key.
+```
+
+Cool-down ki length badalni ho to `.env` me: `AI_COOLDOWN_MS=600000` (default
+10 minute).
+
+## 4. Jo galtiyan sab karte hain
+
+| Galti | Kya hota hai | Fix |
+|---|---|---|
+| Key sirf ek jagah daali, `.env` me nahi | restart pe gayab | hamesha `.env` (ya platform ke Environment variables) |
+| Key me extra space ya quotes | provider 401 | `KEY=abc123` — bas, koi quote nahi |
+| `MAIL_FROM` me verify na kiya hua domain | Resend 403 | `onboarding@resend.dev` use karo ya domain verify karo |
+| Twilio **trial** account | sirf verified number pe delivery | number verify karo ya account upgrade |
+| Meta WhatsApp me template approve nahi | 24h window ke bahar fail | template approve karao |
+| MSG91 bina DLT template | SMS block | DLT template + `MSG91_TEMPLATE_ID` |
+| `DEV_OTP_CODE` production me set | koi bhi 4-digit code se login | khaali chhodo |
+| `ADMIN_TOKEN` khaali | koi payment confirm nahi kar sakta | ek lamba random string daalo |
+
+---
+
+## 5. Test kaise karein ki asli me bhej raha hai
+
+```bash
+# .env bhar ke restart karo, phir:
+curl -X POST localhost:8080/api/auth/otp \
+  -H "Content-Type: application/json" \
+  -d '{"identity":"tumhara-email@example.com"}'
+```
+
+Response me `delivery` dekho:
+
+- `"email"` / `"whatsapp"` / `"sms"` → **asli me gaya**
+- `"demo-inline"` → koi provider nahi mila, code screen pe dikhega + terminal log me
+- `"failed"` → provider tha par reject kiya; terminal me exact reason aayega, jaise:
+  ```
+  [otp:email:resend] 401 {"message":"API key is invalid"}
+  [otp:email:brevo]  rejected the message — trying the next configured provider
+  [otp:email] probe@example.com → FAILED (every configured provider rejected it)
+  ```
+
+Wahi `delivery` field UI me bhi aata hai — demo mode me code dikhta hai, live
+mode me "Code sent to your email" — aur app kabhi jhooth nahi bolta ki bhej diya.
+
+---
+
+## 6. Sach: keys ke bina kya nahi chalega
+
+| Feature | Key ke bina |
+|---|---|
+| Email / WhatsApp OTP | demo mode: code screen pe, signup phir bhi kaam karta hai |
+| AI prose | rule engine — audit same, sirf wording simpler |
+| GitHub import | chalta hai, par 60 requests/hour limit pe |
+| Payments | UPI link chalta hai; **confirm** ke liye `ADMIN_TOKEN` chahiye |
+| Baaki sab (studio, dashboard, XP, community, leaderboard) | **poora chalta hai** |

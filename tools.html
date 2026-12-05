@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tools desk — BriefReady</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230e1513'/%3E%3Cpath d='M12 4l1.9 5.1L19 11l-5.1 1.9L12 18l-1.9-5.1L5 11l5.1-1.9L12 4z' fill='%238bd3b4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<div class="bg-stack">
+  <div class="bg-layer on" data-scene="morning" style="background-image:url(assets/env/morning.jpg)"></div>
+</div>
+<div class="bg-scrim"></div>
+<div class="bg-grain"></div>
+<div id="navHost"></div>
+
+<main class="wrap">
+  <div class="d-head">
+    <div>
+      <span class="eyebrow" data-reveal>Stage 5b · the pen stand</span>
+      <h1 data-reveal data-delay="60">Tools desk</h1>
+      <p class="lede" data-reveal data-delay="120">Every tool in the team catalogue, standing in one rack. Type what the project needs and the desk pulls out <b>at most three</b> that actually match a trigger signal — never a blind recommendation, never an invented price.</p>
+    </div>
+    <div class="row" style="gap:8px">
+      <span class="chip tiny" id="catMeta">catalogue</span>
+      <a class="btn btn-sm btn-primary" href="studio.html">Open Brief Studio</a>
+    </div>
+  </div>
+
+  <div class="desk glass glass-pad" data-reveal>
+    <div class="desk-top">
+      <div class="pen-cup" aria-hidden="true">
+        <span class="pc-pens"><i></i><i></i><i></i><i></i><i></i></span>
+        <span class="pc-cup"></span>
+        <span class="pc-label">20 tools</span>
+      </div>
+      <div class="desk-in">
+        <label class="eyebrow" for="needInput">What does the project need?</label>
+        <div class="row" style="gap:8px;margin-top:8px">
+          <input id="needInput" class="input" style="flex:1" placeholder="e.g. website design, logo, whatsapp reminders, invoicing, video edit…">
+          <button class="btn btn-primary" id="adviseBtn">Find tools</button>
+        </div>
+        <p class="tiny muted" style="margin-top:8px">The advisor matches <b>catalogue trigger signals</b> word-for-word — that is why it never guesses. Tap any signal in the table below to feed it in.</p>
+        <div class="row wrap" style="gap:6px;margin-top:10px" id="chips">
+          <button class="chip tiny" data-fill="website design wireframe prototype landing page">website</button>
+          <button class="chip tiny" data-fill="brand assets social media graphics marketing poster">branding</button>
+          <button class="chip tiny" data-fill="create invoice client billing track expenses">billing</button>
+          <button class="chip tiny" data-fill="screen recording product walkthrough async client update">video</button>
+          <button class="chip tiny" data-fill="website deployment frontend hosting project documentation">launch</button>
+        </div>
+      </div>
+    </div>
+    <div id="picks" class="picks"></div>
+    <div class="desk-rules" id="rules"></div>
+  </div>
+
+  <section class="glass glass-pad" style="margin-top:16px" data-reveal>
+    <div class="row between" style="gap:10px;flex-wrap:wrap">
+      <div>
+        <span class="eyebrow">The rack · full catalogue</span>
+        <p class="tiny muted" style="margin-top:4px">Filters run on the live catalogue file, so the table always matches what the advisor reads.</p>
+      </div>
+      <div class="row wrap" style="gap:6px">
+        <input id="filter" class="input input-sm" placeholder="Search tool or category…" style="min-width:200px">
+        <select id="tierSel" class="input input-sm" style="width:auto"><option value="">All tiers</option></select>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tools-tbl">
+        <thead>
+          <tr>
+            <th>Tool</th><th>Category</th><th>Tier</th><th>$ / month</th><th class="w-trig">Trigger signals</th><th>Cost note</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tblBody"><tr><td colspan="7" class="tiny muted" style="padding:16px">Loading catalogue…</td></tr></tbody>
+      </table>
+    </div>
+    <p class="tiny muted" style="margin-top:10px" id="tblCount"></p>
+  </section>
+</main>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+(function () {
+  "use strict";
+  const BR = window.BR;
+  let CAT = [], rows = [];
+
+  const money = (v) => (v == null ? '<span class="na" title="Never invented — check the vendor page">check vendor</span>' : "$" + v);
+  const tierChip = (t) => '<span class="chip tiny ' + (t === "Free" || t === "Freemium" ? "mint" : t === "Paid" ? "lemon" : "") + '">' + BR.esc(t) + "</span>";
+
+  function paintTable() {
+    const q = (BR.$("#filter").value || "").toLowerCase().trim();
+    const tier = BR.$("#tierSel").value;
+    const list = CAT.filter((t) =>
+      (!tier || t.pricing_tier === tier) &&
+      (!q || (t.name + " " + t.category + " " + (t.trigger_signals || []).join(" ")).toLowerCase().includes(q)));
+    BR.$("#tblBody").innerHTML = list.length ? list.map((t) =>
+      "<tr>" +
+        "<td><b>" + BR.esc(t.name) + "</b></td>" +
+        "<td>" + BR.esc(t.category) + "</td>" +
+        "<td>" + tierChip(t.pricing_tier) + "</td>" +
+        "<td class='num'>" + money(t.estimated_monthly_cost_usd) + "</td>" +
+        "<td class='trig'>" + (t.trigger_signals || []).map((s) => '<span class="pill">' + BR.esc(s) + "</span>").join("") + "</td>" +
+        "<td class='note'>" + BR.esc(t.cost_note) + "</td>" +
+        '<td><button class="btn btn-sm btn-ghost" data-use="' + BR.esc(t.name) + '" data-signals="' + BR.esc((t.trigger_signals || []).join(" ")) + '">Use</button></td>' +
+      "</tr>").join("") : '<tr><td colspan="7" class="tiny muted" style="padding:16px">No tool matches that filter.</td></tr>';
+    BR.$("#tblCount").textContent = "Showing " + list.length + " of " + CAT.length + " tools · catalogue v" + rows.version + " · reviewed " + rows.reviewed;
+    [...document.querySelectorAll(".pill")].forEach((el) => {
+      el.style.cursor = "pointer";
+      el.title = "Feed this signal to the advisor";
+      el.addEventListener("click", () => { BR.$("#needInput").value = el.textContent; advise(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+    });
+    [...document.querySelectorAll("[data-use]")].forEach((b) => b.addEventListener("click", () => {
+      BR.$("#needInput").value = b.dataset.signals;
+      advise();
+    }));
+  }
+
+  async function advise() {
+    const text = BR.$("#needInput").value.trim();
+    const host = BR.$("#picks");
+    if (!text) { host.innerHTML = '<p class="tiny muted">Type what you need, or tap a chip above.</p>'; return; }
+    host.innerHTML = '<p class="tiny muted">Checking trigger signals…</p>';
+    try {
+      const d = await (await fetch("/api/tools/advise", {
+        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }),
+      })).json();
+      host.innerHTML = d.picks.length
+        ? d.picks.map((p, i) =>
+            '<div class="pick"><span class="pick-n">' + (i + 1) + "</span>" +
+            '<div class="pick-b"><div class="row between"><b>' + BR.esc(p.name) + "</b>" + tierChip(p.tier) + "</div>" +
+            "<em>" + BR.esc(p.category) + " · matched " + p.hits.map((h) => "<u>" + BR.esc(h) + "</u>").join(", ") + "</em>" +
+            '<p class="tiny">' + BR.esc(p.note) + "</p></div></div>").join("")
+        : '<div class="pick empty"><b>No confident match.</b><p class="tiny">That is the honest answer — nothing in the catalogue maps to this need yet, so nothing is recommended. Break the work into deliverables in the Brief Studio first.</p></div>';
+    } catch (e) { host.innerHTML = '<p class="tiny">Server not reachable — start START-BRIEFREADY.bat.</p>'; }
+  }
+
+  async function boot() {
+    try {
+      const d = await (await fetch("/api/tools/catalog", { cache: "no-store" })).json();
+      CAT = d.tools || [];
+      rows = { version: d.catalog_version, reviewed: d.last_reviewed };
+      BR.$("#catMeta").textContent = CAT.length + " tools · v" + d.catalog_version;
+      const tiers = [...new Set(CAT.map((t) => t.pricing_tier))];
+      BR.$("#tierSel").innerHTML = '<option value="">All tiers</option>' + tiers.map((t) => "<option>" + BR.esc(t) + "</option>").join("");
+      BR.$("#needInput").value = "website design wireframe prototype landing page";
+      BR.$("#rules").innerHTML = '<span class="eyebrow">Catalogue rules the advisor obeys</span><ul>' +
+        (d.rules || []).map((r) => "<li>" + BR.esc(r) + "</li>").join("") + "</ul>";
+      paintTable();
+      advise();
+    } catch (e) {
+      BR.$("#tblBody").innerHTML = '<tr><td colspan="7" class="tiny" style="padding:16px">Catalogue could not load — is the server running?</td></tr>';
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    BR.ready.then(function () {
+      boot();
+      BR.$("#adviseBtn").addEventListener("click", advise);
+      BR.$("#needInput").addEventListener("keydown", (e) => { if (e.key === "Enter") advise(); });
+      BR.$("#filter").addEventListener("input", paintTable);
+      BR.$("#tierSel").addEventListener("change", paintTable);
+      document.querySelectorAll("[data-fill]").forEach((b) => b.addEventListener("click", () => { BR.$("#needInput").value = b.dataset.fill; advise(); }));
+      BR.initReveal();
+    });
+  });
+})();
+</script>
+</body>
+</html>

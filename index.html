@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BriefReady — Turn messy client chats into clear, profitable briefs</title>
+<meta name="description" content="BriefReady reads raw WhatsApp or email inquiries and builds a grounded, editable brief — scope, questions, pricing and deadlines. Bilingual 24/7 agent included.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230e1513'/%3E%3Cpath d='M12 4l1.9 5.1L19 11l-5.1 1.9L12 18l-1.9-5.1L5 11l5.1-1.9L12 4z' fill='%238bd3b4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/landing.css">
+</head>
+<body class="home">
+<!-- the studio photograph lives behind the WHOLE page, so scrolling never
+     drops you onto a flat black sheet. The hero band has its own copy of it. -->
+<div class="bg-stack" aria-hidden="true">
+  <div class="bg-layer" data-scene="morning" style="background-image:url(assets/env/morning.jpg)"></div>
+  <div class="bg-layer" data-scene="afternoon" style="background-image:url(assets/env/afternoon.jpg)"></div>
+  <div class="bg-layer" data-scene="thunderstorm" style="background-image:url(assets/env/thunderstorm.jpg)"></div>
+  <div class="bg-layer" data-scene="sunset" style="background-image:url(assets/env/sunset.jpg)"></div>
+  <div class="bg-layer" data-scene="night" style="background-image:url(assets/env/night.jpg)"></div>
+</div>
+<div class="bg-scrim" aria-hidden="true"></div>
+<div class="bg-grain" aria-hidden="true"></div>
+<div id="navHost"></div>
+
+<main>
+  <!-- ============ HERO ============ -->
+  <section class="hero wrap">
+  <div class="hero-stage" data-scene-hold>
+   <!-- the studio photograph: objects and copy share this exact plane -->
+   <div class="hero-shot" aria-hidden="true">
+     <div class="hero-shot-l" style="background-image:url(assets/env/morning.jpg)" data-scene-img="morning" onerror="this.dataset.imgfail=1"></div>
+     <div class="hero-shot-l hero-shot-mobile" style="background-image:url(assets/env/morning-sm.jpg)" data-scene-img="morning" data-mobile="1"></div>
+     <div class="hero-shot-l" style="background-image:url(assets/env/afternoon.jpg)" data-scene-img="afternoon"></div>
+     <div class="hero-shot-l" style="background-image:url(assets/env/thunderstorm.jpg)" data-scene-img="thunderstorm"></div>
+     <div class="hero-shot-l" style="background-image:url(assets/env/sunset.jpg)" data-scene-img="sunset"></div>
+     <div class="hero-shot-l" style="background-image:url(assets/env/night.jpg)" data-scene-img="night"></div>
+     <div class="hero-shot-scrim"></div>
+     <div class="hero-shot-grain"></div>
+   </div>
+  <!-- interactive objects living inside the studio photograph -->
+  <div class="hotspots" aria-label="Explore the studio"><div class="hs-stage">
+
+    <!-- one docked card, outside the text column: hovering any object fills it -->
+    <!-- 1 · desk left: the Alexa speaker (click to talk, not to read) -->
+    <a class="hs hs-alexa" href="agent.html?voice=1" aria-label="Tap the Alexa speaker to talk to the agent">
+      <span class="al-halo"></span>
+      <span class="al-contact"></span>
+      <span class="al-dev">
+        <span class="al-topface"></span>
+        <span class="al-ring"></span>
+        <span class="al-body">
+          <span class="al-mesh"></span>
+          <span class="al-sheen"></span>
+          <span class="al-shade"></span>
+        </span>
+        <span class="al-foot"></span>
+      </span>
+    </a>
+
+    <!-- 2 · monitor: your live details -->
+    <a class="hs hs-screen" href="account.html" aria-label="Open your account and details">
+      <span class="hs-frame">
+        <span class="hs-ui">
+          <span class="hs-ui-h"><i class="hs-av" id="hsAv">—</i><b id="hsWho">Not signed in</b><i class="hs-lv" id="hsLv">LV —</i></span>
+          <span class="hs-ui-bars"><i id="hsBar1" style="width:0%"></i><i id="hsBar2" style="width:0%"></i><i id="hsBar3" style="width:0%"></i></span>
+          <span class="hs-ui-row"><em>Active briefs</em><b id="hsActive">—</b></span>
+          <span class="hs-ui-row"><em>Delivered</em><b id="hsDone">—</b></span>
+          <span class="hs-ui-row"><em>Net margin</em><b id="hsNet">—</b></span>
+          <span class="hs-ui-cta">Open my account {{arrow}}</span>
+        </span>
+      </span>
+    </a>
+
+    <!-- 3 · the chai cup: community -->
+    <a class="hs hs-chai" href="community.html" aria-label="Open the community over a cup of chai">
+      <span class="ch-ring"></span>
+      <span class="ch-steam"><i></i><i></i><i></i></span>
+      <span class="ch-badge"><i id="chCount">—</i>threads</span>
+    </a>
+    <!-- 4 · the plant pot: the tools desk (pen stand) -->
+    <a class="hs hs-plant" href="tools.html" aria-label="Open the tools desk">
+      <span class="pt-ring"></span>
+      <span class="pt-badge">{{wand}} 20 tools</span>
+    </a>
+  </div></div>
+    <div class="hs-dock" id="hsDock" aria-live="polite">
+      <div class="hs-dock-idle"><i></i>4 objects · hover to explore</div>
+
+      <div class="hs-tip" data-for="alexa">
+        <span class="hs-tip-k">01 · the speaker</span>
+        <b>Alexa, the BriefReady agent</b>
+        <em>Speak Hinglish, Hindi or English. She answers out loud, at 2am too.</em>
+        <span class="hs-go">Talk to Alexa {{arrow}}</span>
+      </div>
+
+      <div class="hs-tip" data-for="screen">
+        <span class="hs-tip-k">02 · the monitor</span>
+        <b>Your account, on the real screen</b>
+        <em>Projects, XP streaks and the briefs you saved — one login, no spreadsheets.</em>
+        <span class="hs-go">Open my details {{arrow}}</span>
+      </div>
+
+      <div class="hs-tip" data-for="chai">
+        <span class="hs-tip-k">03 · the chai cup</span>
+        <b>Community, over chai</b>
+        <em>Red-flag clients, honest rates and wins — shared by freelancers doing your work.</em>
+        <span class="hs-go">Open community {{arrow}}</span>
+      </div>
+
+      <div class="hs-tip" data-for="plant">
+        <span class="hs-tip-k">04 · the plant</span>
+        <b>The tools desk</b>
+        <em>20 tools, what each is for, and which ones are free on this brief.</em>
+        <span class="hs-go">Open the tools desk {{arrow}}</span>
+      </div>
+    </div>
+
+    <div class="hero-copy">
+      <p class="hero-kicker" data-reveal><i></i>Anti-hallucination scope gate · bilingual</p>
+      <h1 data-reveal data-delay="60">The client said<br><em>“make it modern.”</em><br>Now what?</h1>
+      <p class="lede" data-reveal data-delay="120">Paste the messy WhatsApp thread. BriefReady separates what's <b>actually agreed</b> from what's <b>vague</b> and what's <b>missing</b> — then hands you the brief, the checklist, the client questions and the price guardrail.</p>
+      <div class="row wrap" data-reveal data-delay="180" style="gap:10px">
+        <a class="btn btn-primary btn-lg" href="studio.html">Open Brief Studio {{arrow}}</a>
+        <a class="btn btn-lg" href="agent.html">{{mic}} Talk to the agent</a>
+      </div>
+      <p class="hero-trust" data-reveal data-delay="240">
+        <span><b>6 stages, 0 invented requirements.</b> Every brief is quoted from the client's own words — no invented scope, no invented numbers. <span id="homeLive" class="tiny muted"></span></span>
+      </p>
+      <div class="hs-mobile">
+        <a class="chip" href="agent.html">{{mic}} Talk to Alexa</a>
+        <a class="chip" href="account.html">{{grid}} My details</a>
+        <a class="chip" href="community.html">{{chat}} Community</a>
+        <a class="chip" href="tools.html">{{wand}} Tools desk</a>
+      </div>
+    </div>
+
+    <span class="hero-scroll">Scroll</span>
+  </div>
+  </section>
+<section class="showcase wrap" id="gate">
+    <div class="sc-head" data-reveal>
+      <span class="eyebrow">The gate, live</span>
+      <h2>Same thread. <em>Zero invented scope.</em></h2>
+      <p class="lede" style="max-width:620px">Every vague word is flagged, every silence is a question — the brief is built only from what the client actually said.</p>
+    </div>
+    <div class="hero-card glass" data-reveal data-delay="140">
+      <div class="hc-top">
+        <div class="row" style="gap:8px"><span class="tl" style="background:#ff9c8f"></span><span class="tl" style="background:#ffcf8b"></span><span class="tl" style="background:#8bd3b4"></span></div>
+        <span class="tiny muted mono">studio · brief draft</span>
+        <span class="chip mint tiny" style="padding:3px 8px"><span class="dot"></span>Grounded</span>
+      </div>
+      <div class="hc-body">
+        <div class="hc-source">
+          <div class="eyebrow" style="margin-bottom:8px">Pinned original</div>
+          <div class="wa">
+            <div class="wa-msg"><b>Client</b><span>Hi! Need a website for my bakery. Something modern and simple, should be quick right?</span></div>
+            <div class="wa-msg me"><b>You</b><span>Sure — how many pages were you thinking?</span></div>
+            <div class="wa-msg"><b>Client</b><span>Not sure, maybe add more later. Budget is flexible 👍 ASAP</span></div>
+          </div>
+          <div class="hc-scan"><span></span>Scanning 3 messages · cleaned</div>
+        </div>
+        <div class="hc-out">
+          <div class="hc-buckets">
+            <div class="bkt confirm"><span class="bkt-h">{{check}} Confirmed · 2</span><em>“website for my bakery”</em></div>
+            <div class="bkt unclear"><span class="bkt-h">{{bolt}} Unclear · 3</span><em>“modern”, “simple”, “ASAP”</em></div>
+            <div class="bkt missing"><span class="bkt-h">{{flag}} Missing · 4</span><em>page count · hosting · revisions</em></div>
+          </div>
+          <div class="hc-brief">
+            <div class="row between"><span class="eyebrow">Generated brief</span><span class="tiny mint">editable</span></div>
+            <div class="cb-line"><span>Pages</span><b>To be confirmed</b></div>
+            <div class="cb-line"><span>Revisions</span><b>To be confirmed</b></div>
+            <div class="cb-line"><span>Deadline</span><b>To be confirmed</b></div>
+            <div class="cb-margin"><span class="bar"><i style="width:64%"></i></span><span class="tiny">net margin guard</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="hc-foot">
+        <a class="btn btn-sm btn-primary" href="studio.html">{{wand}} Run my brief</a>
+        <span class="tiny muted">Stage 3 · anti-hallucination gate</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MARQUEE ============ -->
+  <section class="marquee-wrap" data-reveal>
+    <div class="marquee">
+      <div class="marquee-track">
+        <span>Scope auditing</span><span class="sp">{{spark}}</span><span>WhatsApp chat pull</span><span class="sp">{{spark}}</span>
+        <span>Pricing guardrails</span><span class="sp">{{spark}}</span><span>Multi-project triage</span><span class="sp">{{spark}}</span>
+        <span>Voice agent 24/7</span><span class="sp">{{spark}}</span><span>XP &amp; streaks</span><span class="sp">{{spark}}</span>
+        <span>Scope auditing</span><span class="sp">{{spark}}</span><span>WhatsApp chat pull</span><span class="sp">{{spark}}</span>
+        <span>Pricing guardrails</span><span class="sp">{{spark}}</span><span>Multi-project triage</span><span class="sp">{{spark}}</span>
+        <span>Voice agent 24/7</span><span class="sp">{{spark}}</span><span>XP &amp; streaks</span><span class="sp">{{spark}}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SPLIT PROBLEM ============ -->
+  <section class="wrap split" id="why">
+    <div class="split-head">
+      <span class="eyebrow" data-reveal>The real job</span>
+      <h2 data-reveal data-delay="60">Two people, one conversation,<br>zero shared definition.</h2>
+      <p class="lede" data-reveal data-delay="120">Most freelancer pain isn't design. It's the gap between what the client imagined and what the brief says. BriefReady lives inside that gap.</p>
+    </div>
+    <div class="duo">
+      <article class="glass glass-pad duo-card" data-reveal data-delay="80">
+        <div class="duo-tag">Freelancer receives</div>
+        <p class="quote">“Just a small site, maybe 5–10 pages, modern, and we need it before the launch.”</p>
+        <div class="duo-list">
+          <div><span class="x">{{x}}</span>Page count ambiguous</div>
+          <div><span class="x">{{x}}</span>Launch date is a moving target</div>
+          <div><span class="x">{{x}}</span>No revision ceiling agreed</div>
+        </div>
+        <a class="link-quiet" href="studio.html">See how the auditor reads it {{arrow}}</a>
+      </article>
+      <article class="glass glass-pad duo-card" data-reveal data-delay="160">
+        <div class="duo-tag">Client receives</div>
+        <p class="quote">“A quote that assumes things, then a bill that grew. We never agreed to extra pages.”</p>
+        <div class="duo-list">
+          <div><span class="x ok">{{check}}</span>Every question answered in one place</div>
+          <div><span class="x ok">{{check}}</span>What's included, written plainly</div>
+          <div><span class="x ok">{{check}}</span>No surprise add-ons</div>
+        </div>
+        <a class="link-quiet" href="studio.html">See the client-ready brief {{arrow}}</a>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ PIPELINE ============ -->
+  <section class="wrap pipeline" id="pipeline">
+    <div class="split-head">
+      <span class="eyebrow" data-reveal>The pipeline</span>
+      <h2 data-reveal data-delay="60">Six stages. One grounded brief.</h2>
+      <p class="lede" data-reveal data-delay="120">Raw chat in, filed-by-risk deliverables out. Nothing invented, everything quotable.</p>
+    </div>
+    <div class="steps">
+      <article class="glass glass-pad step" data-reveal>
+        <span class="step-n">01</span>
+        <h3>Ingest the request</h3>
+        <p>Quick-paste from email, Slack or WhatsApp — or drop an exported <span class="mono">.txt</span> chat log for a fully cleaned thread.</p>
+      </article>
+      <article class="glass glass-pad step" data-reveal data-delay="60">
+        <span class="step-n">02</span>
+        <h3>Parse, clean, pin</h3>
+        <p>Timestamps, system notices and media placeholders stripped. Consecutive messages grouped by speaker, original wording pinned for quote checks.</p>
+      </article>
+      <article class="glass glass-pad step gate" data-reveal data-delay="120">
+        <span class="step-n">03</span>
+        <h3>Audit scope <span class="chip tiny rose">the gate</span></h3>
+        <p>Every requirement sorted into Confirmed (with exact quote), Unclear (with client-perspective hint) and Missing (critical unsettled decisions).</p>
+      </article>
+      <article class="glass glass-pad step" data-reveal data-delay="180">
+        <span class="step-n">04</span>
+        <h3>Brief, checklist, margin</h3>
+        <p>Structured brief built only from confirmed facts, unresolved fields default to <b>To be confirmed</b>. Adding scope triggers the cost-on-add guard.</p>
+      </article>
+      <article class="glass glass-pad step" data-reveal data-delay="240">
+        <span class="step-n">05</span>
+        <h3>Questions &amp; tool advisor</h3>
+        <p>A prioritised question list ranked by schedule and financial risk, plus 2–3 workflow tools matched to the deliverables.</p>
+      </article>
+      <article class="glass glass-pad step" data-reveal data-delay="300">
+        <span class="step-n">06</span>
+        <h3>Triage across projects</h3>
+        <p>Save to the multi-project board and see briefs ranked by difficulty, hours and deadline proximity — collisions flagged before you commit.</p>
+      </article>
+    </div>
+    <div class="center" data-reveal>
+      <a class="btn btn-primary btn-lg" href="studio.html">Run the pipeline on a real inquiry {{arrow}}</a>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="wrap" id="features">
+    <div class="split-head">
+      <span class="eyebrow" data-reveal>Everything around the brief</span>
+      <h2 data-reveal data-delay="60">A workspace that remembers<br>you're a business.</h2>
+    </div>
+    <div class="feat-grid">
+      <a class="glass glass-pad feat wide" href="dashboard.html" data-reveal>
+        <div class="feat-glow"></div>
+        <div class="row between"><span class="tile-icon">{{grid}}</span><span class="chip tiny">Dashboard</span></div>
+        <h3>Deadlines, XP and a triage board</h3>
+        <p>Every project sorted by difficulty, hours and deadline proximity — with collisions flagged before you commit.</p>
+        <div class="mini-board">
+          <div class="mb-col"><span>Today</span><i class="mb-card hi">Bakery site · brief</i><i class="mb-card">Logo revisions</i></div>
+          <div class="mb-col"><span>This week</span><i class="mb-card mid">SaaS landing</i><i class="mb-card">Brand guide</i></div>
+          <div class="mb-col"><span>Later</span><i class="mb-card">Pitch deck</i><i class="mb-card hint">+ log hours</i></div>
+        </div>
+        <span class="feat-link">Open dashboard {{arrow}}</span>
+      </a>
+      <a class="glass glass-pad feat" href="agent.html" data-reveal data-delay="80">
+        <div class="row between"><span class="tile-icon">{{mic}}</span><span class="chip tiny mint">Voice + typed</span></div>
+        <h3>An agent that never sleeps</h3>
+        <p>Ask in Hindi, English or anything else. It replies out loud and in text, and keeps your brief in context.</p>
+        <span class="feat-link">Talk to it now {{arrow}}</span>
+      </a>
+      <a class="glass glass-pad feat" href="community.html" data-reveal data-delay="120">
+        <div class="row between"><span class="tile-icon">{{users}}</span><span class="chip tiny">Community</span></div>
+        <h3>Freelancers who've been there</h3>
+        <p>Swap red-flag clauses, rate benchmarks and client scripts — sorted by craft.</p>
+        <span class="feat-link">Join the rooms {{arrow}}</span>
+      </a>
+      <a class="glass glass-pad feat" href="studio.html" data-reveal data-delay="160">
+        <div class="row between"><span class="tile-icon">{{shield}}</span><span class="chip tiny lemon">Margin guard</span></div>
+        <h3>Cost-on-add prompts</h3>
+        <p>Add a deliverable and BriefReady asks for client fee, direct cost and hours — updating net margin live.</p>
+        <span class="feat-link">Try the guard {{arrow}}</span>
+      </a>
+      <a class="glass glass-pad feat" href="studio.html" data-reveal data-delay="200">
+        <div class="row between"><span class="tile-icon">{{globe}}</span><span class="chip tiny">Bilingual</span></div>
+        <h3>Reads the client's language</h3>
+        <p>Hinglish, Spanish, Arabic, Japanese — the auditor normalises to English but quotes the original verbatim.</p>
+        <span class="feat-link">See it work {{arrow}}</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============ THEME SHOWCASE ============ -->
+  <section class="wrap theme-show" data-reveal>
+    <div class="glass glass-pad theme-inner">
+      <div>
+        <span class="eyebrow">Studio lighting</span>
+        <h2 style="font-size:clamp(24px,3vw,34px);margin-top:10px">Your workspace,<br>lit the way you work.</h2>
+        <p style="margin-top:12px;max-width:34ch">Five hand-crafted environments — from soft morning sun to rain-lit night focus. Tap the sun in the navbar, or here. Brightness is yours too.</p>
+        <div class="row wrap" style="margin-top:18px">
+          <button class="btn btn-sm" data-scene-set="morning">Morning</button>
+          <button class="btn btn-sm" data-scene-set="thunderstorm">Thunderstorm</button>
+          <button class="btn btn-sm" data-scene-set="sunset">Sunset</button>
+          <button class="btn btn-sm" data-scene-set="night">Night</button>
+        </div>
+      </div>
+      <div class="theme-thumbs">
+        <button class="tt" data-scene-set="morning" style="background-image:url(assets/env/morning-sm.jpg)"><span>Morning</span></button>
+        <button class="tt" data-scene-set="afternoon" style="background-image:url(assets/env/afternoon-sm.jpg)"><span>Afternoon</span></button>
+        <button class="tt" data-scene-set="thunderstorm" style="background-image:url(assets/env/thunderstorm-sm.jpg)"><span>Thunderstorm</span></button>
+        <button class="tt" data-scene-set="sunset" style="background-image:url(assets/env/sunset-sm.jpg)"><span>Sunset</span></button>
+        <button class="tt" data-scene-set="night" style="background-image:url(assets/env/night-sm.jpg)"><span>Night</span></button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ============ IMPORT YOUR GITHUB REPOSITORY ============ -->
+  <section class="wrap gh-import" id="repo">
+    <div class="glass gh-card" data-reveal>
+      <div class="gh-head">
+        <div>
+          <span class="eyebrow">Import your GitHub repository</span>
+          <h2 style="margin-top:10px">Point at a repo.<br><em>Get the scope you'd otherwise guess.</em></h2>
+          <p class="lede" style="max-width:44ch;margin-top:12px">Paste any public repo. BriefReady reads the real tree, stack, test coverage and commit history, turns it into honest deliverables with hour estimates, and flags every question the repo can't answer.</p>
+          <div class="gh-form">
+            <label class="gh-field">
+              <span class="gh-ic">{{gh}}</span>
+              <input id="ghUrl" type="text" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false" aria-label="GitHub repository URL">
+            </label>
+            <button class="btn btn-primary" id="ghGo">Inspect repo {{arrow}}</button>
+          </div>
+          <div class="row wrap gh-try" style="gap:8px;margin-top:12px">
+            <span class="tiny muted">Try</span>
+            <button class="chip" data-gh-try="sindresorhus/got">sindresorhus/got</button>
+            <button class="chip" data-gh-try="vercel/next.js">vercel/next.js</button>
+            <button class="chip" data-gh-try="tailwindlabs/tailwindcss">tailwindlabs/tailwindcss</button>
+          </div>
+          <p class="gh-status tiny" id="ghStatus" aria-live="polite"></p>
+
+          <!-- connect once → it imports itself from now on -->
+          <div class="gh-connect" id="ghConnect">
+            <div class="gh-connect-h">
+              <span class="gh-connect-ic">{{bolt}}</span>
+              <div>
+                <b>Or connect it — it will import itself</b>
+                <span class="tiny muted">Every new commit or release becomes a draft brief on your board automatically. No clicking.</span>
+              </div>
+            </div>
+            <div class="gh-form" style="margin-top:2px">
+              <button class="btn btn-ghost" id="ghWatchBtn" type="button">Connect this repo</button>
+              <button class="btn btn-ghost" id="ghSyncBtn" type="button">Check now</button>
+            </div>
+            <ul class="gh-watches" id="ghWatches" aria-live="polite"></ul>
+            <p class="tiny muted" id="ghWatchNote" style="margin-top:8px">Sign in once and the connection is saved to your account. Auto-import runs every 15 minutes, plus instantly on a GitHub webhook.</p>
+          </div>
+        </div>
+        <div class="gh-out" id="ghOut" aria-live="polite">
+          <div class="gh-empty">
+            <span class="gh-empty-ic">{{spark}}</span>
+            <b>Nothing invented</b>
+            <span class="tiny muted">Numbers here come from the GitHub API — file counts, language split, last commit. Anything the repo can't prove lands in <i>To be confirmed</i>.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TOOLS DESK TEASER (pen stand) ============ -->
+  <section class="wrap tools-home" id="tools">
+    <div class="split-head" data-reveal>
+      <span class="eyebrow">Stage 5b · the pen stand</span>
+      <h2>Every tool you need, <em>standing in one rack.</em></h2>
+      <p class="lede" style="max-width:600px">Twenty tools from the team catalogue — filtered by what the project actually asks for. Never a blind pick, never an invented price.</p>
+    </div>
+
+    <div class="glass glass-pad th-card" data-reveal data-delay="80">
+      <div class="th-top">
+        <div class="pen-cup" aria-hidden="true">
+          <span class="pc-pens"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="pc-cup"></span>
+          <span class="pc-label">20 tools</span>
+        </div>
+        <div class="th-in">
+          <label class="eyebrow" for="thNeed">What does the project need?</label>
+          <div class="row th-row">
+            <input id="thNeed" class="input" placeholder="website design, invoice, logo, video edit…" autocomplete="off">
+            <button class="btn btn-primary" id="thGo">Find tools</button>
+          </div>
+          <div class="row wrap th-chips" id="thChips">
+            <button class="chip tiny" data-fill="website design wireframe prototype landing page">website</button>
+            <button class="chip tiny" data-fill="brand assets social media graphics marketing poster">branding</button>
+            <button class="chip tiny" data-fill="create invoice client billing track expenses">billing</button>
+            <button class="chip tiny" data-fill="screen recording product walkthrough async client update">video</button>
+            <button class="chip tiny" data-fill="website deployment frontend hosting project documentation">launch</button>
+          </div>
+        </div>
+      </div>
+      <div class="th-picks" id="thPicks"><p class="tiny muted">Checking trigger signals…</p></div>
+      <div class="th-tblwrap">
+        <table class="tools-tbl">
+          <thead><tr><th>Tool</th><th>Category</th><th>Tier</th><th>$ / month</th><th class="w-trig">Trigger signals</th></tr></thead>
+          <tbody id="thBody"><tr><td colspan="5" class="tiny muted" style="padding:16px">Loading catalogue…</td></tr></tbody>
+        </table>
+      </div>
+      <div class="row between th-foot">
+        <span class="tiny muted" id="thMeta">catalogue</span>
+        <a class="btn btn-sm" href="tools.html">{{wand}} Open the full tools desk</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING TEASER ============ -->
+  <section class="wrap" id="plans">
+    <div class="split-head center">
+      <span class="eyebrow" data-reveal>Plans</span>
+      <h2 data-reveal data-delay="60">Free to start. Fair when it pays for itself.</h2>
+      <p class="lede" style="margin:0 auto" data-reveal data-delay="120">Every account starts free forever with email or mobile + OTP. Upgrade only when briefs become your bottleneck.</p>
+    </div>
+    <div class="price-row" id="homePlans">
+      <p class="tiny muted" style="padding:18px">Reading live prices…</p>
+    </div>
+  </section>
+
+  <!-- ============ CTA ============ -->
+  <section class="wrap cta-wrap">
+    <div class="glass cta" data-reveal>
+      <div class="cta-glow"></div>
+      <div>
+        <h2>Next inquiry, answer like a studio.</h2>
+        <p style="margin-top:12px">Free account. Email or mobile. Code in seconds.</p>
+      </div>
+      <div class="row wrap" style="gap:10px">
+        <a class="btn btn-primary btn-lg" href="auth.html?mode=signup">Create free account {{arrow}}</a>
+        <a class="btn btn-lg" href="studio.html">Try without signing up</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="wrap foot">
+    <div class="row between wrap" style="gap:20px">
+      <div class="row" style="gap:10px"><span class="brand" style="font-size:17px"><span class="mark">{{spark}}</span>BriefReady</span>
+        <span class="tiny muted">Built for freelancers who'd rather not argue about scope.</span></div>
+      <div class="row wrap" style="gap:16px">
+        <a class="link-quiet" href="studio.html">Brief Studio</a>
+        <a class="link-quiet" href="dashboard.html">Dashboard</a>
+        <a class="link-quiet" href="agent.html">Agent</a>
+        <a class="link-quiet" href="community.html">Community</a>
+        <a class="link-quiet" href="pricing.html">Plans</a>
+      </div>
+    </div>
+    <hr class="hr" style="margin:22px 0">
+    <div class="row between wrap tiny muted"><span>© 2026 BriefReady. Scope clarity as a service.</span>
+      <span>Made for independent work. · <a class="link-quiet" href="/api/version" target="_blank" rel="noopener" id="buildLink" title="Which build is running right now">build …</a></span></div>
+  </footer>
+</main>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+/* ---------- homepage tools desk: same API the tools.html page uses ---------- */
+(function () {
+  "use strict";
+  function when() { if (window.BR && BR.ready) return BR.ready; return new Promise(r => document.addEventListener("DOMContentLoaded", r)); }
+  const money = v => (v == null ? '<span class="na">check vendor</span>' : "$" + v);
+  const tier = t => '<span class="chip tiny ' + (t === "Free" || t === "Freemium" ? "mint" : "lemon") + '">' + t + "</span>";
+
+  async function advise() {
+    const txt = document.getElementById("thNeed").value.trim();
+    const host = document.getElementById("thPicks");
+    if (!txt) { host.innerHTML = '<p class="tiny muted">Type what you need, or tap a chip.</p>'; return; }
+    host.innerHTML = '<p class="tiny muted">Checking trigger signals…</p>';
+    try {
+      const d = await (await fetch("/api/tools/advise", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text: txt }) })).json();
+      host.innerHTML = d.picks.length
+        ? d.picks.map((p, i) => '<div class="pick"><span class="pick-n">' + (i + 1) + '</span><div class="pick-b"><div class="row between"><b>' + p.name + "</b>" + tier(p.tier) + "</div><em>" + p.category + " · matched " + p.hits.map(h => "<u>" + h + "</u>").join(", ") + "</em></div></div>").join("")
+        : '<div class="pick empty"><b>No confident match.</b><p class="tiny">Honest answer — break the work into deliverables first.</p></div>';
+    } catch (e) { host.innerHTML = '<p class="tiny muted">Server not reachable.</p>'; }
+  }
+
+  when().then(async function () {
+    try {
+      const d = await (await fetch("/api/tools/catalog", { cache: "no-store" })).json();
+      const rows = d.tools.slice(0, 6);
+      document.getElementById("thBody").innerHTML = rows.map(t =>
+        "<tr><td><b>" + t.name + "</b></td><td>" + t.category + "</td><td>" + tier(t.pricing_tier) + "</td><td class='num'>" + money(t.estimated_monthly_cost_usd) + "</td><td class='trig'>" + (t.trigger_signals || []).map(x => '<span class="pill">' + x + "</span>").join("") + "</td></tr>").join("");
+      document.getElementById("thMeta").textContent = d.tools.length + " tools in the catalogue · v" + d.catalog_version + " · reviewed " + d.last_reviewed;
+      document.getElementById("thNeed").value = "website design wireframe prototype landing page";
+      advise();
+    } catch (e) {
+      document.getElementById("thBody").innerHTML = '<tr><td colspan="5" class="tiny muted" style="padding:16px">Catalogue unavailable — is the server running?</td></tr>';
+      document.getElementById("thPicks").innerHTML = "";
+    }
+    document.getElementById("thGo").addEventListener("click", advise);
+    document.getElementById("thNeed").addEventListener("keydown", e => { if (e.key === "Enter") advise(); });
+    document.querySelectorAll("#thChips [data-fill]").forEach(b => b.addEventListener("click", () => { document.getElementById("thNeed").value = b.dataset.fill; advise(); }));
+  });
+})();
+</script>
+
+
+<script>
+/* ---------- homepage numbers: every figure below comes from the API ---------- */
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+
+  function when() { if (window.BR && BR.ready) return BR.ready; return new Promise(r => document.addEventListener("DOMContentLoaded", r)); }
+
+  when().then(async function () {
+    /* 1 · the monitor in the hero = whoever is signed in, or an honest empty state */
+    const u = window.BR && BR.user;
+    if (u) {
+      if ($("hsAv")) $("hsAv").textContent = BR.initials(u.name);
+      if ($("hsWho")) $("hsWho").textContent = String(u.name).split(" ")[0];
+      const lv = BR.levelProgress(u.xp);
+      if ($("hsLv")) $("hsLv").textContent = "LV " + lv.lv;
+      const pct = [lv.pct, Math.min(100, lv.pct + 8), Math.max(6, lv.pct - 6)];
+      ["hsBar1", "hsBar2", "hsBar3"].forEach((id, i) => { if ($(id)) $(id).style.width = pct[i] + "%"; });
+      try {
+        const out = await BR.api.get("/projects");
+        const ps = out.projects || [];
+        const active = ps.filter(p => p.stage !== "Delivered").length;
+        const done = ps.filter(p => p.stage === "Delivered").length;
+        const net = ps.reduce((s, p) => s + (p.fee || 0) - (p.cost || 0), 0);
+        const real = ps.filter(p => !p.sample).length;
+        if ($("hsActive")) $("hsActive").textContent = active;
+        if ($("hsDone")) $("hsDone").textContent = done;
+        if ($("hsNet")) $("hsNet").textContent = real ? money(net) : "—";
+        if (!real && $("hsNet")) $("hsNet").title = "Only sample projects so far — not your revenue";
+      } catch (e) {}
+    } else {
+      if ($("hsWho")) $("hsWho").textContent = "Sign in to see yours";
+      if ($("hsNet")) $("hsNet").textContent = "—";
+    }
+
+    /* 2 · community badge = real thread count on this server */
+    try {
+      const c = await (await fetch("/api/community/threads", { cache: "no-store" })).json();
+      if ($("chCount")) $("chCount").textContent = String(c.total || 0);
+      if ($("homeLive")) {
+        const pr = c.presence || {};
+        $("homeLive").textContent = pr.members
+          ? pr.members + " account(s) on this server · " + (c.total || 0) + " thread(s)"
+          : "No accounts on this server yet — yours would be the first.";
+      }
+    } catch (e) {}
+
+    /* 3 · pricing teaser: prices and features from GET /api/plans */
+    try {
+      const d = await (await fetch("/api/plans", { cache: "no-store" })).json();
+      const host = $("homePlans"); if (!host) return;
+      const plans = (d.plans || []).filter(p => p.id !== "free");
+      /* the highlighted card is the cheapest paid plan the server offers, and
+         the note next to it is computed from that plan's own yearly price */
+      const paid = plans.filter(p => Number(p.monthly) > 0).sort((a, b) => a.monthly - b.monthly);
+      const featId = paid.length ? paid[0].id : "pro";
+      host.innerHTML = plans.map(function (p, i) {
+        const feat = p.id === featId;
+        const per = p.monthly === 0 ? "Free" : "₹" + Number(p.monthly).toLocaleString("en-IN");
+        const lines = (p.features || []).slice(0, 5);
+        return '<article class="glass glass-pad price' + (feat ? " featured" : "") + '" data-reveal data-delay="' + (i * 80) + '">' +
+          '<div class="row between"><span class="chip tiny ' + (feat ? "lemon" : "") + '">' + (feat ? "most picked" : p.name.toLowerCase() + " plan") + "</span>" +
+            '<span class="tiny muted">' + (p.yearly ? "₹" + Number(p.yearly).toLocaleString("en-IN") + "/yr" : "per month") + "</span></div>" +
+          '<h3 style="font-size:22px;margin-top:12px">' + p.name + "</h3>" +
+          '<div class="price-num">' + per + '<span>/mo</span></div>' +
+          '<ul class="ticks">' + lines.map(t => "<li>" + t + "</li>").join("") + "</ul>" +
+          '<a class="btn btn-lg ' + (feat ? "btn-primary" : "") + '" style="width:100%" href="pricing.html">' +
+            (feat ? "See full pricing" : "Compare plans") + "</a></article>";
+      }).join("");
+      if (window.BR && BR.initReveal) BR.initReveal();
+    } catch (e) {
+      const host = $("homePlans");
+      if (host) host.innerHTML = '<p class="tiny muted" style="padding:18px">Prices load from the server — start it and they appear here.</p>';
+    }
+  });
+})();
+</script>
+
+<script src="assets/js/repo.js"></script>
+<script>
+/* the footer prints the live build id, straight from the server */
+fetch("/api/version", { cache: "no-store" }).then(r => r.json()).then(d => {
+  const a = document.getElementById("buildLink"); if (a) a.textContent = "build " + d.build + " · " + d.mode;
+}).catch(() => {});
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", function(){
+  BR.$$("[data-scene-set]").forEach(function(b){
+    b.addEventListener("click", function(){ BR.setScene(b.dataset.sceneSet); });
+  });
+});
+</script>
+</body>
+</html>

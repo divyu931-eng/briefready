@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QA &amp; contract — BriefReady</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='7' fill='%230e1513'/%3E%3Cpath d='M12 4l1.9 5.1L19 11l-5.1 1.9L12 18l-1.9-5.1L5 11l5.1-1.9L12 4z' fill='%238bd3b4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/app.css">
+<link rel="stylesheet" href="assets/css/dashboard.css">
+</head>
+<body>
+<div class="bg-stack">
+  <div class="bg-layer on" data-scene="morning" style="background-image:url(assets/env/morning.jpg)"></div>
+</div>
+<div class="bg-scrim"></div>
+<div class="bg-grain"></div>
+<div id="navHost"></div>
+
+<main class="wrap">
+  <div class="d-head">
+    <div>
+      <span class="eyebrow" data-reveal>Backend proof, not slides</span>
+      <h1 data-reveal data-delay="60">QA &amp; the locked AI contract</h1>
+      <p class="lede" data-reveal data-delay="120">The scope auditor returns <b>schemas.py v1.0</b> — confirmed · unclear · missing · deliverables · client_questions. Every quote is re-checked against the client text before it is stored, so a model can never invent scope.</p>
+    </div>
+    <div class="row" style="gap:8px">
+      <button class="btn btn-sm" id="runTest">Re-run self-test</button>
+      <a class="btn btn-sm btn-primary" href="studio.html">Open Brief Studio</a>
+    </div>
+  </div>
+
+  <section class="d-lower" style="margin-top:8px">
+    <div class="glass glass-pad">
+      <div class="row between"><span class="eyebrow">Contract self-test · test_chats.json</span><span class="chip tiny" id="qaScore">running…</span></div>
+      <div id="qaResults" style="margin-top:14px"></div>
+    </div>
+    <div class="glass glass-pad">
+      <div class="row between"><span class="eyebrow">Engine</span><span class="chip tiny" id="qaEngine">…</span></div>
+      <div id="qaProviders" style="margin-top:12px"></div>
+      <div class="hr" style="margin:16px 0"></div>
+      <span class="eyebrow">Model fallback chain</span>
+      <p class="tiny muted" id="qaFallback" style="margin:6px 0 0">checking…</p>
+      <div class="hr" style="margin:16px 0"></div>
+      <span class="eyebrow">What is enforced in code</span>
+      <ul class="qa-rules" id="qaRules"></ul>
+    </div>
+  </section>
+
+  <section class="glass glass-pad" style="margin-top:16px">
+    <div class="row between"><span class="eyebrow">QA &amp; user-testing checklist</span><span class="chip tiny" id="qaCount">—</span></div>
+    <div id="qaChecklist" class="qa-checklist"></div>
+  </section>
+</main>
+
+<script src="assets/js/api.js"></script>
+<script src="assets/js/shell.js"></script>
+<script>
+(function () {
+  "use strict";
+  const BR = window.BR;
+
+  async function paintTest() {
+    const host = BR.$("#qaResults");
+    host.innerHTML = '<p class="tiny muted">Running 5 synthetic chats through the auditor…</p>';
+    try {
+      const d = await (await fetch("/api/qa/selftest", { cache: "no-store" })).json();
+      BR.$("#qaScore").className = "chip tiny " + (d.fail ? "rose" : "mint");
+      BR.$("#qaScore").textContent = d.pass + "/" + d.total + " pass · schema " + d.schema;
+      host.innerHTML = d.results.map((r) =>
+        '<div class="qa-case ' + (r.pass ? "ok" : "bad") + '">' +
+          '<div class="row between"><b>' + r.id + '</b><span class="chip tiny ' + (r.pass ? "mint" : "rose") + '">' + (r.pass ? "PASS" : "FAIL") + "</span></div>" +
+          '<em>' + (r.scenario || "") + "</em>" +
+          '<div class="qa-counts">' + (r.counts ? Object.keys(r.counts).map((k) => '<span>' + r.counts[k] + " " + k + "</span>").join("") : "") + "</div>" +
+          ((r.review || []).length ? '<div class="qa-review"><b>Human check</b><ul>' + r.review.map((f) => "<li>" + f + "</li>").join("") + "</ul></div>" : "") +
+          ((r.failures || []).length ? '<ul>' + r.failures.map((f) => "<li>" + f + "</li>").join("") + "</ul>" : "") +
+        "</div>").join("");
+    } catch (e) {
+      host.innerHTML = '<p class="tiny">Server not reachable — start START-BRIEFREADY.bat.</p>';
+    }
+  }
+
+  async function paintEngine() {
+    try {
+      const d = await (await fetch("/api/ai/status", { cache: "no-store" })).json();
+      const live = d.ai.providers.filter((p) => p.configured);
+      // a retired model name must never silently drop the audit to rules:
+      // every provider is probed, then these names are tried in order
+      const fb = BR.$("#qaFallback");
+      if (fb) fb.textContent = live.length
+        ? "live: " + live.map((p) => p.name + " · " + p.model).join(", ")
+        : "no key yet — the rule engine answers, labelled honestly as \u201crules\u201d. Fallback order when a key is added: gemini → gemini-2.0-flash → gemini-1.5-flash → openai → groq.";
+      BR.$("#qaEngine").className = "chip tiny " + (live.length ? "mint" : "");
+      BR.$("#qaEngine").textContent = live.length ? "live model" : "rule engine";
+      BR.$("#qaProviders").innerHTML =
+        d.ai.providers.map((p) =>
+          '<div class="qa-prov"><b>' + p.name + "</b><em>" + p.model + '</em><span class="chip tiny ' + (p.configured ? "mint" : "") + '">' + (p.configured ? "key loaded" : "no key") + "</span></div>").join("") +
+        '<p class="tiny muted" style="margin-top:10px">Config: <code>' + (d.ai.config || "briefready.config.js") + "</code></p>";
+      BR.$("#qaRules").innerHTML = [
+        "Boundary only — no invented page counts, budgets, deadlines or prices.",
+        "Every quote re-verified against the client text; ungrounded items are removed.",
+        "Unclear terms must carry a 'Probable intent:' label and a scope risk.",
+        "Missing items always come back as <b>To be confirmed</b>.",
+        "Questions may only link to missing ids that exist.",
+      ].map((t) => "<li>" + t + "</li>").join("");
+    } catch (e) {}
+  }
+
+  async function paintChecklist() {
+    try {
+      const d = await (await fetch("/api/qa/checklist", { cache: "no-store" })).json();
+      const md = d.markdown || "";
+      const items = md.split("\n").filter((l) => /^\s*-\s\[[ x]\]/.test(l));
+      BR.$("#qaCount").textContent = items.length + " checks";
+      let html = "", head = "";
+      md.split("\n").forEach((l) => {
+        if (/^##\s/.test(l)) { if (head) html += "</div>"; head = l.replace(/^##\s*/, ""); html += '<div class="qa-group"><h4>' + head + "</h4>"; }
+        else if (/^\s*-\s\[[ x]\]/.test(l)) html += '<label class="qa-item"><input type="checkbox" checked disabled><span>' + l.replace(/^\s*-\s\[[ x]\]\s*/, "") + "</span></label>";
+      });
+      if (head) html += "</div>";
+      BR.$("#qaChecklist").innerHTML = html;
+    } catch (e) {}
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    BR.ready.then(function () {
+      paintTest(); paintEngine(); paintChecklist();
+      BR.$("#runTest").addEventListener("click", paintTest);
+      BR.initReveal();
+    });
+  });
+})();
+</script>
+</body>
+</html>

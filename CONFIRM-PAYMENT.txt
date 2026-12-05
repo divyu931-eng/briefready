@@ -1,0 +1,34 @@
+BRIEFREADY — UPI PAYMENT: KAUN CONFIRM KAREGA
+=============================================
+
+Sab payments is ek UPI id par jaate hain (GPay / PhonePe / Paytm / koi bhi UPI app):
+
+        8937096797@fam
+
+Payers apni UPI app se paisa bhejte hain, phir 12-digit UTR paste karte hain.
+App us waqt sirf "awaiting confirmation" dikhata hai — jhooth nahi bolta ki paisa aa gaya.
+
+CONFIRM KAISE KARO (bank statement dekh kar)
+-------------------------------------------
+1. .env kholo, ADMIN_TOKEN ko lamba random string banao (blank = koi confirm nahi kar sakta):
+       ADMIN_TOKEN=mera-lamba-random-token
+2. Server restart karo.
+3. Account page -> UPI payments me har order ka UTR + amount dikh jayega.
+4. Jab bank/UPI app me credit dikhe, tab confirm karo:
+
+   curl -X POST http://localhost:8080/api/payments/<PAYMENT_ID>/confirm \
+        -H "Content-Type: application/json" \
+        -H "x-admin-token: mera-lamba-random-token" \
+        -d '{"decision":"confirmed"}'
+
+   Galat/mismatch payment ke liye:  -d '{"decision":"rejected"}'
+
+Confirm hote hi plan switch ho jata hai aur user ke bell me
+"Payment of ₹884 confirmed — your pro plan is active" aa jata hai.
+
+KYUN MANUAL
+-----------
+UPI id par aaya paisa padhne ke liye bank/PSP ka API key chahiye (Razorpay,
+Cashfree, etc. ka merchant account). Is build me wo nahi hai, isliye
+confirmation jaan-boojh kar manual rakha gaya hai — app kabhi khud se
+"paid" nahi likhta.
