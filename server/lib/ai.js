@@ -137,7 +137,13 @@
         audit: (cfg.models && cfg.models.audit) || "gemini-2.5-flash",
         agent: (cfg.models && cfg.models.agent) || "gemini-2.5-flash",
         openai: "gpt-4o-mini",
-        fast: "llama-3.3-70b-versatile",
+        /* Groq retires models often (llama-3.3-70b went Enterprise-only), so the
+           caller walks a CHAIN instead of failing on one dead name. */
+        fast: (process.env.GROQ_MODEL || "").trim() || "openai/gpt-oss-120b",
+        fastChain: ((process.env.GROQ_MODEL_FALLBACKS || "").trim()
+          ? (process.env.GROQ_MODEL_FALLBACKS || "").split(",").map((x) => x.trim()).filter(Boolean)
+          : ["openai/gpt-oss-20b", "llama-3.1-8b-instant"])
+          .concat([(process.env.GROQ_MODEL || "").trim() || "openai/gpt-oss-120b"]),
       };
       return (cfg.models && cfg.models[name]) || defaults[name];
     },
@@ -262,21 +268,43 @@
     if (!k) throw new Error(name + " key missing");
     const p = provider(name);
     const base = p.base || (name === "groq" ? "https://api.groq.com/openai/v1" : "https://api.openai.com/v1");
-    const model = opts.model || AI.model(name === "groq" ? "fast" : "openai");
-    const body = {
-      model,
-      messages: [
-        { role: "system", content: systemInstruction },
-        { role: "user", content: userText },
-      ],
-      temperature: opts.temperature ?? AI.temperature("agent"),
-      max_tokens: opts.maxTokens || 2048,
-    };
-    if (opts.json) body.response_format = { type: "json_object" };
-    const out = await post(base + "/chat/completions", body, { Authorization: "Bearer " + k }, opts.timeout);
+    const primary = opts.model || AI.model(name === "groq" ? "fast" : "openai");
+    /* a retired model returns 404 — that is not a key problem. Try every known
+       name for this provider before failing, so an upstream rename never turns
+       the agent into the rule engine. */
+    const chain = opts.model ? [opts.model]
+      : (name === "groq" ? (AI.model("fastChain") || []) : [])
+          .concat([primary]).filter((m, i, a) => m && a.indexOf(m) === i);
+    const models = chain.length ? chain : [primary];
+
+    let out = null, lastErr = null, usedModel = primary;
+    for (const model of models) {
+      const body = {
+        model,
+        messages: [
+          { role: "system", content: systemInstruction },
+          { role: "user", content: userText },
+        ],
+        temperature: opts.temperature ?? AI.temperature("agent"),
+        max_tokens: opts.maxTokens || 2048,
+      };
+      if (opts.json) body.response_format = { type: "json_object" };
+      try {
+        out = await post(base + "/chat/completions", body, { Authorization: "Bearer " + k }, opts.timeout);
+        usedModel = model;
+        break;
+      } catch (e) {
+        lastErr = e;
+        /* 404 = model gone → try the next name. Anything else (401/429/5xx)
+           is the provider's problem: fail fast so the router cools it down. */
+        if (e.status === 404) continue;
+        throw e;
+      }
+    }
+    if (!out) throw lastErr || new Error(name + " returned nothing");
     const text = (((out.choices || [])[0] || {}).message || {}).content || "";
     if (!text) throw new Error(name + " returned no text");
-    return { text, model, provider: name };
+    return { text, model: usedModel, provider: name };
   }
 
   /* ---------- routing ----------
