@@ -193,6 +193,17 @@ route("GET", "/api/auth/channels", async (req, res) => {
   send(res, 200, seed.deliveryStatus());
 });
 
+/* POST /api/mail/test — talk to the provider for real and hand back its own
+   words. Without this, a refused key only shows up as "delivery: demo-inline"
+   in the UI and a line in the Vercel log, which is exactly the dead end that
+   makes people think "the key doesn't work". Body: {to} (optional, defaults to
+   a safe probe address). Never returns the key. */
+route("POST", "/api/mail/test", async (req, res) => {
+  const body = await readBody(req);
+  const out = await seed.probeMail(body && body.to);
+  send(res, out.ok ? 200 : 502, out);
+});
+
 route("POST", "/api/auth/verify", async (req, res) => {
   const body = await readBody(req);
   const n = normaliseIdentity(body);
