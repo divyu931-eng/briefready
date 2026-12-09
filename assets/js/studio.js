@@ -439,7 +439,8 @@
       '<h3 style="margin-top:6px">' + BR.esc(b.title) + "</h3></div>" +
       '<div class="row" style="gap:8px"><span class="chip tiny">' + BR.esc(b.source) + "</span>" +
       '<button class="btn btn-sm" data-export="copy">' + BR.icon("copy") + " Copy</button>" +
-      '<button class="btn btn-sm" data-export="download">' + BR.icon("download") + " .txt</button></div></div>" +
+      '<button class="btn btn-sm" data-export="download">' + BR.icon("download") + " .txt</button>" +
+      '<button class="btn btn-sm" data-export="whatsapp">' + BR.icon("whatsapp") + " WhatsApp</button></div></div>" +
       '<p class="tiny muted" style="margin-bottom:14px">Click any field to edit. Unresolved items stay <b style="color:#ffd9a3">To be confirmed</b> — the pipeline never guesses.</p>' +
       '<div class="brief-grid">' +
         FIELDS.map(([k, label]) =>
@@ -672,6 +673,8 @@
         const txt = briefText();
         if (b.dataset.export === "copy") {
           try { await navigator.clipboard.writeText(txt); BR.toast("Brief copied", "copy"); } catch (e) { BR.toast("Clipboard blocked by the browser", "x"); }
+        } else if (b.dataset.export === "whatsapp") {
+          BR.openWhatsApp(txt);
         } else {
           const blob = new Blob([txt], { type: "text/plain" });
           const a = document.createElement("a");
@@ -856,3 +859,145 @@
   }
   BR.costGuard = costGuard;
 })();
+
+/* ============================ WhatsApp hand-off ============================
+   FREE path — no Meta approval, no Twilio, no per-message cost.
+
+   Why it can't be a true auto-send: WhatsApp has no API that lets a personal
+   number send a message without either (a) the Business Cloud API with an
+   approved template, or (b) the user pressing send in their own WhatsApp. So
+   the honest design is: we do ALL the work (pick the wording, write the brief,
+   fill the number, open the chat) and the user presses one button — Send.
+
+   The panel below is that. It shows a live preview of the exact text, remembers
+   each client's number + name locally so the second brief to the same client is
+   two clicks, and works offline (the brief is already in the page).
+   ========================================================================= */
+BR.openWhatsApp = function (briefText) {
+  const txt = String(briefText || "").trim();
+  if (!txt) return BR.toast("Brief pehle banao", "x");
+
+  /* remembered clients: [{name, number}] kept in localStorage, newest first */
+  const KEY = "br_wa_clients";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } };
+  const save = (list) => { try { localStorage.setItem(KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {} };
+  let clients = load();
+
+  /* WhatsApp truncates very long prefilled text on some clients — trim on a
+     line boundary so nothing breaks mid-sentence. */
+  const MAX = 1800;
+  const clamp = (t) => t.length <= MAX ? t
+    : (function () {
+        const cut = t.lastIndexOf("\n", MAX);
+        return (cut > 400 ? t.slice(0, cut) : t.slice(0, MAX)) + "\n\n…(full brief copy kar lo)";
+      })();
+
+  const body = clamp(txt);
+
+  /* opening twice must never stack two sheets (double-click, second brief) */
+  document.querySelectorAll(".wa-backdrop").forEach((n) => n.remove());
+
+  const backdrop = document.createElement("div");
+  backdrop.className = "wa-backdrop";
+  backdrop.innerHTML =
+    '<div class="wa-sheet" role="dialog" aria-label="WhatsApp pe bhejo">' +
+      '<div class="wa-head"><div>' +
+        '<span class="eyebrow">WhatsApp · free</span>' +
+        '<h3 style="margin-top:4px">Client ko bhejo</h3>' +
+      '</div><button class="btn btn-sm btn-icon btn-ghost" id="waClose">✕</button></div>' +
+
+      '<div class="wa-body">' +
+        '<label class="wa-field"><span>Client ka naam <em>(optional)</em></span>' +
+          '<input id="waName" class="input" placeholder="Jabbar Bakery" autocomplete="off"></label>' +
+
+        '<label class="wa-field"><span>WhatsApp number</span>' +
+          '<div class="wa-num">' +
+            '<span class="wa-cc">+91</span>' +
+            '<input id="waPhone" class="input" inputmode="numeric" placeholder="98765 43210" autocomplete="off">' +
+          '</div>' +
+          '<small class="wa-hint">Country code ke bina bhi chalega — India default hai. Bahar ka number ho to code ke saath likho (971…).</small>' +
+        '</label>' +
+
+        (clients.length ? '<div class="wa-recent"><span class="eyebrow">Recent</span><div class="wa-chips">' +
+          clients.map((c, i) => '<button class="wa-chip" data-i="' + i + '">' + BR.esc(c.name || c.number) + "</button>").join("") +
+        "</div></div>" : "") +
+
+        '<div class="wa-preview"><div class="wa-preview-head"><span class="eyebrow">Message preview</span>' +
+          '<span class="tiny muted" id="waCount">' + body.length + " chars</span></div>" +
+          '<pre class="wa-text" id="waText">' + BR.esc(body) + "</pre></div>" +
+
+        '<label class="wa-check"><input type="checkbox" id="waCopy"> Brief .txt bhi download karo (client ko bada brief chahiye to)</label>' +
+
+        '<div class="wa-actions">' +
+          '<button class="btn" id="waCancel">Cancel</button>' +
+          '<button class="btn btn-primary" id="waSend">' + BR.icon("whatsapp") + " WhatsApp kholo</button>" +
+        "</div>" +
+        '<p class="tiny muted wa-note">WhatsApp khulega, message pehle se likha hoga — bas <b>Send</b> dabana hai. Ye free hai kyunki tumhara hi WhatsApp use hota hai, koi company beech me nahi.</p>' +
+      "</div>" +
+    "</div>";
+
+  document.body.appendChild(backdrop);
+  document.body.style.overflow = "hidden";
+
+  const $ = (s) => backdrop.querySelector(s);
+  const phone = $("#waPhone"), name = $("#waName"), text = $("#waText"), count = $("#waCount");
+  const close = () => { backdrop.remove(); document.body.style.overflow = ""; };
+
+  /* live preview: prepend the client's name so the message reads human */
+  const render = () => {
+    const n = name.value.trim();
+    const t = (n ? "Namaste " + n + " ji,\n\n" : "") + body;
+    text.textContent = t;
+    count.textContent = t.length + " chars";
+    return t;
+  };
+  name.addEventListener("input", render);
+  phone.addEventListener("input", () => {
+    phone.value = phone.value.replace(/[^\d\s+]/g, "");
+  });
+  $("#waClose").addEventListener("click", close);
+  $("#waCancel").addEventListener("click", close);
+  backdrop.addEventListener("click", (e) => { if (e.target === backdrop) close(); });
+  document.addEventListener("keydown", function esc(e) {
+    if (e.key === "Escape") { close(); document.removeEventListener("keydown", esc); }
+  });
+
+  /* recent-client chips fill both fields in one tap */
+  backdrop.querySelectorAll(".wa-chip").forEach((c) =>
+    c.addEventListener("click", () => {
+      const cl = clients[Number(c.dataset.i)] || {};
+      name.value = cl.name || "";
+      phone.value = (cl.number || "").replace(/^91(?=\d{10}$)/, "");
+      render();
+      phone.focus();
+    })
+  );
+
+  $("#waSend").addEventListener("click", async () => {
+    const t = render();
+    let digits = phone.value.replace(/\D/g, "");
+    if (digits.length === 10) digits = "91" + digits;          // India default
+    if (digits.length < 8) return BR.toast("Number check karo", "x");
+
+    /* remember this client for next time */
+    const nm = name.value.trim();
+    clients = [{ name: nm, number: digits }].concat(clients.filter((c) => c.number !== digits));
+    save(clients);
+
+    if ($("#waCopy").checked) {
+      const blob = new Blob([txt], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "brief-" + digits + ".txt";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+
+    window.open("https://wa.me/" + digits + "?text=" + encodeURIComponent(t), "_blank", "noopener");
+    BR.toast("WhatsApp khul gaya — Send dabao", "whatsapp");
+    close();
+  });
+
+  render();
+  phone.focus();
+};
