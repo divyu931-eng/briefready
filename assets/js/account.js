@@ -277,7 +277,20 @@
                 '<span class="tiny">' + r[2].map(function (p) {
                   return p.label + (p.ready ? " ✓" : " — needs " + (p.missing || []).join(", "));
                 }).join(" · ") + "</span></div>";
-            }).join("") + (ch.note ? '<p class="tiny muted" style="margin-top:8px">' + BR.esc(ch.note) + "</p>" : "");
+            }).join("") +
+              /* a key under the wrong name is invisible everywhere else — say it here */
+              ((ch.misnamed && ch.misnamed.length)
+                ? '<p class="tiny" style="margin-top:10px;color:#ffd9a3">Key mili par naam galat: ' +
+                  ch.misnamed.map(function (a) { return "<b>" + BR.esc(a.found) + "</b> → " + BR.esc(a.should_be); }).join(", ") +
+                  ". Naam badal ke Redeploy karo.</p>" : "") +
+              (ch.note ? '<p class="tiny muted" style="margin-top:8px">' + BR.esc(ch.note) + "</p>" : "") +
+              /* one-click real test: makes the provider speak for itself */
+              '<div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+                '<input class="input" id="mailTestTo" placeholder="test email address" style="max-width:240px" value="' +
+                  BR.esc(((BR.user && BR.user.email) || "")) + '">' +
+                '<button class="btn btn-sm" id="mailTestBtn">Test bhejo</button>' +
+                '<span class="tiny muted" id="mailTestOut"></span>' +
+              "</div>";
           }
         } catch (e) {}
       } catch (e) {
@@ -285,6 +298,30 @@
         mode.textContent = "offline";
       }
     }
+    /* POST /api/mail/test — the provider's own answer, in the browser */
+    document.addEventListener("click", async function (ev) {
+      const btn = ev.target.closest && ev.target.closest("#mailTestBtn");
+      if (!btn) return;
+      const out = BR.$("#mailTestOut");
+      const to = (BR.$("#mailTestTo") && BR.$("#mailTestTo").value.trim()) || "";
+      btn.disabled = true;
+      if (out) out.textContent = "bhej raha hoon…";
+      try {
+        const r = await fetch("/api/mail/test", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          credentials: "include", body: JSON.stringify({ to: to }),
+        });
+        const d = await r.json();
+        if (out) {
+          out.innerHTML = d.ok
+            ? '<span style="color:#8bd3b4">✓ ' + BR.esc(d.results && d.results[0] ? d.results[0].provider + " ne accept kar liya" : "sent") + " — inbox/spam dekho</span>"
+            : '<span style="color:#ff9a9a">✕ ' + BR.esc(d.hint || "failed") + "</span>";
+        }
+      } catch (e) {
+        if (out) out.textContent = "Network error: " + e.message;
+      } finally { btn.disabled = false; }
+    });
+
     BR.$("#keysReload").addEventListener("click", loadKeys);
     loadKeys();
 
