@@ -53,6 +53,27 @@ const ROUTE = () => ({
   whatsapp: !!WA_PROVIDER(),
   sms: !!SMS_PROVIDER(),
 });
+/* People paste a key under whatever name feels natural — BREVO_KEY, brevo_api_key,
+   BREVO_API, SENDINBLUE_KEY. The app reads exactly BREVO_API_KEY, so those are
+   silently ignored and the UI says "no key set", which reads like the key is
+   broken. Detect near-misses and name them out loud. */
+const ENV_ALIASES = {
+  BREVO_API_KEY: [/^brevo/i, /sendinblue/i],
+  RESEND_API_KEY: [/^resend/i],
+  SMTP_URL: [/^smtp.*url/i, /^mailgun/i, /^smtp_?server/i],
+  MAIL_FROM: [/^(mail|email)_?(from|sender|address)$/i],
+};
+function aliasWarnings() {
+  const seen = [];
+  const names = Object.keys(process.env);
+  for (const want of Object.keys(ENV_ALIASES)) {
+    if (env(want)) continue;                     // exact name is fine
+    const hits = names.filter((n) => n !== want && ENV_ALIASES[want].some((re) => re.test(n)) && env(n));
+    for (const h of hits) seen.push({ found: h, should_be: want });
+  }
+  return seen;
+}
+
 const MAIL_PROVIDER_OF = (p) =>
   (p === "resend" && env("RESEND_API_KEY")) ||
   (p === "brevo" && env("BREVO_API_KEY")) ||
@@ -207,6 +228,99 @@ async function sendEmailVia(provider, to, code) {
   return false;
 }
 
+/* Turn a provider's refusal into the one sentence the user actually needs.
+   Brevo, Resend and SMTP all fail differently and the raw bodies are long. */
+function explainMailFailure(provider, status, text) {
+  const t = String(text || "");
+  const low = t.toLowerCase();
+  const hint = (h) => ({ provider, status, raw: t.slice(0, 400), hint: h });
+  if (status === 401 || status === 403)
+    return hint(provider === "brevo"
+      ? "Brevo ne key reject kar di. Do cheezein dekho: (1) key poora copy hua hai — Brevo me SMTP & API → API Keys → nayi key banao aur ek hi baar dikhti hai, (2) key me aage-peeche space ya newline na ho. Sahi key 'xkeysib-' se shuru hoti hai."
+      : "Provider ne key reject kar di. Key dobara copy karo — aage-peeche space nahi hona chahiye.");
+  if (status === 400 && /sender|from|verified|domain/i.test(low))
+    return hint("Sender address verify nahi hai. Brevo me free plan pe sirf wahi email bhej sakte ho jo tumne account me verify kiya hai. MAIL_FROM me apna verified gmail daalo (jaise tum@gmail.com), koi @yourdomain nahi.");
+  if (status === 400 && /recipient|invalid.*email/i.test(low))
+    return hint("Recipient email galat lag raha hai.");
+  if (status === 402 || status === 429)
+    return hint("Free quota khatam ya rate limit — thodi der baad try karo.");
+  if (status >= 500) return hint("Provider down hai — baad me try karo.");
+  return hint("Provider ne request accept nahi ki. Neeche uska poora jawab hai.");
+}
+
+/* probeMail — send a real test message and report exactly what happened.
+   This is the difference between "key kaam nahi kar rahi" and knowing WHY. */
+async function probeMail(to) {
+  const target = String(to || "").trim() || env("MAIL_FROM") || "test@example.com";
+  const status = deliveryStatus();
+  const configured = ["resend", "brevo", "smtp"].filter((p) => MAIL_PROVIDER_OF(p));
+  const misnamed = aliasWarnings();
+  if (!configured.length && misnamed.length)
+    return {
+      ok: false, stage: "misnamed", key_seen: false, misnamed,
+      hint: "Key mil gayi, par naam galat hai: " + misnamed.map((a) => a.found + " → " + a.should_be).join(", ") +
+            ". Vercel me exact naam BREVO_API_KEY chahiye (all caps, underscore). Naam badal ke Redeploy karo.",
+    };
+  if (!configured.length)
+    return {
+      ok: false, stage: "config", misnamed: [],
+      key_seen: false,
+      hint: "Server ko koi mail key mil hi nahi rahi. Vercel → Settings → Environment Variables me BREVO_API_KEY add karo, ENVIRONMENTS me Production+Preview+Development teeno tick karo, phir Deployments → Redeploy. Env var add karne se purana deployment nahi badalta.",
+      providers: status.providers && status.providers.email,
+      env_files: status.env_files || [],
+    };
+
+  const results = [];
+  for (const p of configured) {
+    const code = "123456";
+    let ok = false, detail = null;
+    try {
+      if (p === "brevo") {
+        const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+          method: "POST",
+          headers: { "api-key": env("BREVO_API_KEY"), "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sender: { name: "BriefReady", email: ((env("MAIL_FROM") || "").match(/<(.+)>/) || [null, env("MAIL_FROM") || "noreply@example.com"])[1] },
+            to: [{ email: target }],
+            subject: "BriefReady — test email",
+            htmlContent: "<p>Ye ek test hai. Agar ye mail tumhe mil gaya to Brevo sahi lag gayi hai.</p>",
+          }),
+        });
+        ok = r.ok;
+        if (!ok) detail = explainMailFailure("brevo", r.status, await r.text());
+        else { const j = await r.json().catch(() => ({})); detail = { provider: "brevo", status: r.status, messageId: j.messageId || null }; }
+      } else if (p === "resend") {
+        const r = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: { Authorization: "Bearer " + env("RESEND_API_KEY"), "Content-Type": "application/json" },
+          body: JSON.stringify({ from: env("MAIL_FROM") || "onboarding@resend.dev", to: [target], subject: "BriefReady — test email", html: "<p>Test.</p>" }),
+        });
+        ok = r.ok;
+        detail = ok ? { provider: "resend", status: r.status } : explainMailFailure("resend", r.status, await r.text());
+      } else {
+        ok = (await smtpSend(target, "BriefReady — test email", "<p>Test.</p>")) === true;
+        detail = ok ? { provider: "smtp", status: 250 } : { provider: "smtp", status: 0, hint: "SMTP connect nahi hua — SMTP_URL aur port check karo (587 = STARTTLS, 465 = SSL)." };
+      }
+    } catch (e) {
+      detail = { provider: p, status: 0, hint: "Network/URL error: " + e.message };
+    }
+    results.push(Object.assign({ test_to: target }, detail, { ok }));
+    if (ok) break;                       // first working provider wins, same as real sends
+  }
+
+  const first = results[0] || {};
+  return {
+    ok: results.some((r) => r.ok),
+    stage: results.some((r) => r.ok) ? "sent" : "provider",
+    key_seen: true,
+    forced_provider: env("MAIL_PROVIDER") || null,
+    mail_from: env("MAIL_FROM") || null,
+    results,
+    hint: first.ok ? null : first.hint,
+    note: "Agar provider ne accept kar liya par mail inbox me nahi aaya — spam folder dekho, aur Brevo me sender verify hone chahiye.",
+  };
+}
+
 /* Fill every key you like — this tries each configured mail provider in turn
    and stops at the first one that accepts the message. A wrong key on Resend
    no longer kills the OTP when a working Brevo/SMTP is also configured. */
@@ -345,7 +459,12 @@ function deliveryStatus() {
     providers: { email: emailKeys, whatsapp: waKeys, sms: smsKeys },
     /* filling several keys is safe: each channel tries every configured
        provider in order and stops at the first one that accepts */
-    note: !r.email
+    /* a key sitting under the wrong NAME is the single most common "my key
+       doesn't work" — surface it here instead of leaving them guessing */
+    misnamed: aliasWarnings(),
+    note: aliasWarnings().length
+      ? "Ek key mili par galat naam se: " + aliasWarnings().map((a) => a.found + " → " + a.should_be).join(", ") + ". Naam badal do, warna app use nahi karega."
+      : !r.email
       ? "No mail key is set, so email sign-ups show the code on screen (demo mode). Fill ONE of: RESEND_API_KEY, BREVO_API_KEY or SMTP_URL."
       : `Email OTP is live — ${emailKeys.filter((p) => p.ready).map((p) => p.label).join(", ")} configured.` +
         (emailKeys.filter((p) => p.ready).length > 1 ? " They are tried in order: Resend → Brevo → SMTP." : ""),
@@ -467,5 +586,6 @@ async function bootstrap(db) {
 }
 
 module.exports = {
+  probeMail,
   ROOMS, AGENT_GREETING, deliverOtp, deliveryStatus, sendWhatsApp, WA_PROVIDER, ROUTE, seedForUser, bootstrap, demoProjects, demoMode,
 };
