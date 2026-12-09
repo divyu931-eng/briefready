@@ -791,3 +791,51 @@ img{image-rendering:auto}
 .bell-tx span{display:block;font-size:11.5px;line-height:1.5;color:var(--ink-2);margin-top:2px}
 .bell-tx em{display:block;font-style:normal;margin-top:4px}
 .bell-row .btn{flex:0 0 auto}
+
+/* ---------- WhatsApp hand-off sheet ----------
+   Free path: we prepare everything, the user presses Send in their own
+   WhatsApp. Styled to sit on the glass language, readable on every scene. */
+.wa-backdrop{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;padding:18px;
+  background:rgba(4,10,9,.62);backdrop-filter:blur(14px);animation:waFade .18s ease}
+@keyframes waFade{from{opacity:0}to{opacity:1}}
+.wa-sheet{width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:22px;
+  background:linear-gradient(165deg,rgba(26,44,39,.97),rgba(14,24,21,.99));
+  border:1px solid rgba(139,211,180,.22);box-shadow:0 30px 80px rgba(0,0,0,.6);
+  animation:waRise .22s cubic-bezier(.2,.9,.3,1)}
+@keyframes waRise{from{transform:translateY(14px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.wa-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:18px 20px 12px;border-bottom:1px solid rgba(139,211,180,.12)}
+.wa-head h3{margin:0;font-size:18px}
+.wa-body{padding:16px 20px 20px;display:grid;gap:14px}
+.wa-field{display:grid;gap:6px}
+.wa-field>span{font-size:12.5px;color:#b9cfc7;font-weight:600;letter-spacing:.02em}
+.wa-field>span em{font-style:normal;opacity:.6;font-weight:400}
+.wa-num{display:flex;align-items:stretch;gap:0;border-radius:12px;overflow:hidden;
+  border:1px solid rgba(139,211,180,.22);background:rgba(255,255,255,.04)}
+.wa-cc{display:grid;place-items:center;padding:0 12px;font-size:14px;font-weight:600;
+  color:#8bd3b4;background:rgba(139,211,180,.1);border-right:1px solid rgba(139,211,180,.18)}
+.wa-num .input{border:0;border-radius:0;background:transparent;flex:1;min-width:0}
+.wa-num .input:focus{outline:none;box-shadow:none}
+.wa-hint{font-size:11.5px;line-height:1.5;color:#8ba79e}
+.wa-recent{display:grid;gap:7px}
+.wa-chips{display:flex;flex-wrap:wrap;gap:7px}
+.wa-chip{border:1px solid rgba(139,211,180,.26);background:rgba(139,211,180,.08);
+  color:#cfeee2;border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;
+  transition:.15s;font-family:inherit}
+.wa-chip:hover{background:rgba(139,211,180,.2);border-color:rgba(139,211,180,.5)}
+.wa-preview{border:1px solid rgba(139,211,180,.16);border-radius:14px;overflow:hidden;
+  background:rgba(0,0,0,.22)}
+.wa-preview-head{display:flex;justify-content:space-between;align-items:center;
+  padding:9px 13px;border-bottom:1px solid rgba(139,211,180,.12)}
+.wa-text{margin:0;padding:13px;font-size:12.8px;line-height:1.62;color:#dfeee9;
+  white-space:pre-wrap;word-break:break-word;max-height:200px;overflow:auto;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.wa-check{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:#b9cfc7;cursor:pointer}
+.wa-check input{margin-top:2px;accent-color:#8bd3b4}
+.wa-actions{display:flex;gap:9px;justify-content:flex-end;margin-top:2px}
+.wa-note{margin:0;line-height:1.55}
+@media(max-width:520px){
+  .wa-sheet{max-height:96vh;border-radius:18px}
+  .wa-actions{flex-direction:column-reverse}
+  .wa-actions .btn{width:100%}
+}
