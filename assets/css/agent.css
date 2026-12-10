@@ -98,3 +98,20 @@
   .chat{height:auto;min-height:70vh;order:1}
   .msg{max-width:92%}
 }
+
+/* ---- phone: chat first, settings second, composer always reachable ---- */
+@media (max-width:900px){
+  .agent-wrap{display:flex!important;flex-direction:column}
+  .chat{order:1}
+  .agent-rail{order:2}
+  .chat-body{max-height:min(56vh,420px);min-height:240px}
+}
+@media (max-width:480px){
+  .chat-head,.agent-head{padding:12px!important}
+  .chat-body{padding:12px!important}
+  .msg .bubble{font-size:14px;line-height:1.58;padding:11px 13px}
+  .msg-meta{font-size:10.5px}
+  .mic-btn,.send-btn{width:46px;height:46px;flex:0 0 46px}
+  #chatInput{font-size:16px!important;min-height:46px}
+  .input-meta{gap:6px;flex-wrap:wrap}
+}
