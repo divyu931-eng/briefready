@@ -385,3 +385,16 @@
   .split-head span:nth-child(3),.split-row span:nth-child(3){display:none}
   .split-money{grid-template-columns:repeat(2,1fr)}
 }
+
+/* ---- phone: KPI strips and project rows ---- */
+@media (max-width:900px){
+  .kpis,.stat-row,.dp-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media (max-width:520px){
+  .kpis,.stat-row,.dp-kpis{grid-template-columns:1fr!important;gap:9px!important}
+  .kpi,.dp-kpi{padding:13px!important}
+  .kpi b,.dp-kpi b{font-size:20px!important}
+  .proj,.dp-row{flex-wrap:wrap;gap:8px}
+  .xp-row,.badges{flex-wrap:wrap;gap:7px}
+  .badge-pill{font-size:11.5px;padding:7px 10px}
+}
