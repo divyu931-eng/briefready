@@ -102,3 +102,13 @@
 .acc-pw-form .field label{font-size:11px}
 @media (max-width:900px){.acc-pw-form{grid-template-columns:1fr 1fr}.acc-pw-form .btn{grid-column:1/-1}}
 @media (max-width:560px){.acc-pw-form{grid-template-columns:1fr}}
+
+/* ---- phone: channel rows and key grid ---- */
+@media (max-width:760px){
+  .acc-chan{display:grid!important;grid-template-columns:1fr!important;gap:5px!important;
+    padding:12px 13px!important}
+  .acc-chan b{font-size:13.5px}
+  .acc-grid,.keys-grid{grid-template-columns:1fr!important}
+  #keysChannels .input{max-width:100%!important}
+  #mailTestTo{max-width:100%!important;flex:1 1 100%}
+}
