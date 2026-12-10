@@ -97,3 +97,12 @@
   font-size:10px;font-weight:700;color:var(--ink-3);
 }
 @media (max-width:520px){ .upi-app{flex:1 1 auto;justify-content:center} }
+
+/* ---- phone: plan cards stack, price stays bold, CTA full width ---- */
+@media (max-width:760px){
+  .plans,.plan-grid{grid-template-columns:1fr!important;gap:13px!important}
+  .plan-card{padding:19px 17px!important}
+  .plan-card .btn{width:100%;min-height:46px;justify-content:center}
+  .pay-rows,.payment-rows{flex-direction:column;gap:9px}
+  .pay-row{width:100%}
+}
