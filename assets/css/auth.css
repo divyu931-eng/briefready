@@ -81,3 +81,11 @@
 .pw-rules li.ok{color:#a6e6c8}
 .pw-rules li.ok i{opacity:1}
 @media (max-width:520px){.pw-rules{grid-template-columns:1fr}}
+
+/* ---- phone: sign-in card fills the width, inputs don't zoom ---- */
+@media (max-width:520px){
+  .auth-card{padding:20px 17px!important;border-radius:20px!important}
+  .auth-card h1{font-size:clamp(23px,6.5vw,28px)!important}
+  .auth-card input{font-size:16px!important;min-height:48px}
+  .auth-card .btn{width:100%;min-height:48px;justify-content:center}
+}
