@@ -178,3 +178,16 @@ body.studio-fs .st-left{position:sticky;top:calc(var(--nav-h) + 22px)}
 .tri-score-row .tiny{flex:1 1 auto;min-width:0}
 .tri-pri{margin-left:auto;font-variant-numeric:tabular-nums;font-size:13px;font-weight:650;color:var(--mint);
   padding:2px 9px;border-radius:8px;background:rgba(159,240,205,.12);border:1px solid rgba(159,240,205,.24)}
+
+/* ---- phone: one column, no sticky rail, tabs swipe ---- */
+@media (max-width:900px){
+  .pin{position:static!important}
+  .brief-grid{grid-template-columns:1fr!important}
+}
+@media (max-width:760px){
+  .ws-tabs{gap:0;padding:3px}
+  .ws-tabs button{font-size:11.5px;padding:10px 12px}
+  .st-intro h1{font-size:clamp(25px,7vw,31px)!important}
+  .binput{font-size:16px!important;padding:11px 12px!important}
+  textarea.input{min-height:110px}
+}
