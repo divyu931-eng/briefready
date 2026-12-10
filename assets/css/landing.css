@@ -978,3 +978,17 @@ body[data-scene="sunset"] .hs-alexa{left:34.6%;top:39%;width:7%;height:14%}
   .hero-copy > .row.wrap{margin-top:20px}
   .hero-trust{margin-top:18px}
 }
+
+/* ---- phone: hero and section rhythm ---- */
+@media (max-width:480px){
+  .hero h1{font-size:clamp(32px,9.5vw,42px)!important;line-height:1.08}
+  .hero p{font-size:14px!important;line-height:1.62}
+  .hero .btn{width:100%;min-height:48px;justify-content:center}
+  .hero .row{flex-direction:column;gap:9px}
+  .hotspot{display:none}          /* decorative pins mis-tap on a phone */
+  section{padding:34px 0!important}
+  .sec-head h2{font-size:clamp(24px,6.6vw,30px)!important}
+}
+@media (max-width:760px){
+  .marquee{overflow:hidden}        /* the track is decorative; keep it clipped */
+}
